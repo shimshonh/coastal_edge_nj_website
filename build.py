@@ -92,13 +92,13 @@ PAGES = []
 def page(path, template, title, desc, jsonld=None, **ctx):
     PAGES.append(dict(path=path, template=template, title=title, desc=desc, jsonld=jsonld, ctx=ctx))
 
-page("/", "index.html", "Coastal Edge | New Condos One Block From the Beach in Seaside Heights, NJ",
-     "New two and three bedroom condominiums at 401 Boulevard, Seaside Heights. Private decks, heated indoor pool, rooftop deck and covered parking. See availability and schedule a tour.",
+page("/", "index.html", "New Condos for Sale in Seaside Heights, NJ | Coastal Edge",
+     "New 2 and 3 bedroom condos one block from the beach at 401 Boulevard, Seaside Heights. Private decks, heated indoor pool and parking. Book a tour.",
      ld(ORG, BUILDING, {"@type": "WebSite", "name": "Coastal Edge", "url": S["domain"] + "/"}), body_class="home")
 page("/availability/", "availability.html", "Available Condos for Sale | Coastal Edge, Seaside Heights NJ",
-     f"See which of the 36 residences at Coastal Edge are available today. {counts['A']} homes available, two bedroom plus den and three bedroom layouts. Request pricing or book a tour.",
+     f"{counts['A']} new condos for sale at Coastal Edge, one block from the Seaside Heights beach. Two bedroom plus den and three bedroom homes. Request pricing.",
      ld(crumbs(("Availability", "/availability/")), BUILDING))
-page("/floor-plans/", "floorplans.html", "Floor Plans | 2 and 3 Bedroom Condos | Coastal Edge Seaside Heights",
+page("/floor-plans/", "floorplans.html", "Floor Plans | 2 and 3 Bedroom Condos | Coastal Edge",
      "Ten floor plans from 1,303 to 1,580 square feet, each with a private deck. Compare two bedroom plus den and three bedroom layouts at Coastal Edge.",
      ld(crumbs(("Floor Plans", "/floor-plans/"))))
 for p in D.PLANS:
@@ -108,10 +108,10 @@ for p in D.PLANS:
           "url": f"{S['domain']}/floor-plans/{p['slug']}/"}
     page(f"/floor-plans/{p['slug']}/", "plan.html",
          f"{p['name']}: {p['beds_label']}, {p['sf']:,} sq ft | Coastal Edge Floor Plans",
-         f"{p['name']} at Coastal Edge: {p['beds_label'].lower()}, {p['baths_label'].lower()}, {p['sf']:,} square feet inside plus a {p['deck']} square foot deck. {p['exposure_label']}. View the plan and download the PDF.",
+         f"{p['name']} at Coastal Edge: {p['beds_label'].lower()}, {p['baths_label'].lower()}, {p['sf']:,} sq ft plus a {p['deck']} sq ft deck. {p['exposure_label']}. View the plan and download the PDF.",
          ld(crumbs(("Floor Plans", "/floor-plans/"), (p["name"], f"/floor-plans/{p['slug']}/")), fp), plan=p)
 page("/amenities/", "amenities.html", "Amenities | Indoor Pool, Rooftop Deck, Fitness | Coastal Edge",
-     "Heated indoor pool and sauna, rooftop observation deck, fitness center, recreation room, business center, pet wash and covered parking at Coastal Edge in Seaside Heights.",
+     "Heated indoor pool and sauna, rooftop deck, fitness center, recreation room, pet wash and covered parking at Coastal Edge condos in Seaside Heights.",
      ld(crumbs(("Amenities", "/amenities/")), BUILDING))
 page("/gallery/", "gallery.html", "Photo Gallery | Coastal Edge Condos, Seaside Heights NJ",
      "Photos of the Coastal Edge building, finished kitchens and living rooms, the lobby and the beach one block away.",
@@ -124,7 +124,7 @@ page("/faq/", "faq.html", "Questions and Answers | Coastal Edge Condos Seaside H
      ld(crumbs(("FAQ", "/faq/")), {"@type": "FAQPage", "mainEntity": [
          {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in D.FAQ]}))
 page("/contact/", "contact.html", "Schedule a Tour | Contact Coastal Edge, Seaside Heights NJ",
-     "Schedule a private tour of Coastal Edge at 401 Boulevard, Seaside Heights. Pick a day and send the form, or call " + S["phone_display"] + ", and the sales team will confirm a time.",
+     "Schedule a private tour of Coastal Edge at 401 Boulevard, Seaside Heights. Pick a day and send the form, or call " + S["phone_display"] + ".",
      ld(crumbs(("Contact", "/contact/")), ORG))
 page("/brochure/", "brochure.html", "Download the Brochure | Coastal Edge Condos",
      "Get the Coastal Edge brochure with floor plans, amenities and the neighborhood. Tell us where to send it and download it right away.",

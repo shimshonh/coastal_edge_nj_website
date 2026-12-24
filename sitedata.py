@@ -7,7 +7,7 @@ prices must never be added to this file, because everything here ships to the br
 
 SITE = {
     "name": "Coastal Edge",
-    "domain": "https://coastaledgenj.com",
+    "domain": "https://www.coastaledgenj.com",
     "tagline": "New condominiums one block from the beach",
     "phone_display": "732-330-6651",
     "phone_tel": "+17323306651",

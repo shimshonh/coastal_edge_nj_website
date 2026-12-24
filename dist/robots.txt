@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /docs/
 
-Sitemap: https://coastaledgenj.com/sitemap.xml
+Sitemap: https://www.coastaledgenj.com/sitemap.xml
