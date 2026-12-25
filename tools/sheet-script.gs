@@ -1,13 +1,13 @@
-// Coastal Edge website leads: paste this into the Google Sheet (Extensions > Apps Script), set SECRET,
+// Coastal Edge website leads: paste this into the Google Sheet (Extensions > Apps Script),
 // then Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. Put the web app URL in
-// Vercel as SHEET_WEBHOOK_URL and the same secret as SHEET_SECRET.
-const SECRET = 'PASTE-THE-SAME-SECRET-AS-IN-VERCEL';
+// Vercel as SHEET_WEBHOOK_URL. Optional: set SECRET here and the same text as SHEET_SECRET in Vercel.
+const SECRET = '';
 const HEAD = ['Date', 'Name', 'Email', 'Phone', 'Type', 'Residence', 'Spam score', 'Result', 'Answer', 'Intro to Mike',
   'Contact confirmed', 'Rating', 'Comment', 'Message', 'Spam reasons', 'Page', 'Lead ID'];
 
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
-  if (d.secret !== SECRET) return ContentService.createTextOutput('no');
+  if (SECRET && d.secret !== SECRET) return ContentService.createTextOutput('no');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
