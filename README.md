@@ -64,7 +64,7 @@ The sales phone number is set once, in `sitedata.py` (`phone_display` and `phone
 `lib/flow.js`, `api/vet.js` (the email buttons) and `api/followup.js` (run daily by Vercel at 15:00 UTC). Flowchart: `Coastal Edge lead workflow.pdf` in the project files.
 
 1. A lead scoring under 20 gets an email from info@ with buttons: tour, call me, email me, just browsing.
-2. Tour or questions: intro email to the buyer, agent and owner copied, with the agent's phone and the buyer's details.
+2. Tour or questions: intro email to the buyer, agent copied (owner not copied), with the agent's phone and the buyer's details.
 3. Day 2: "Did Mike reach you?" Not yet, or no answer by day 4, emails the owner and the agent.
 4. About day 12: "How was your experience?" The answer goes to the owner.
 5. Mondays: summary of the last 30 days to the owner.

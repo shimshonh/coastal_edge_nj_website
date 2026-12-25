@@ -41,8 +41,8 @@ const btn = (mail, label) => { const m = mail.text.match(new RegExp(label + ': (
   r = await run(vet, { method: 'POST', headers: {}, body: { ...q, best_time: 'Weekday evenings' } });
   const intro = last();
   check(r.body.includes('Mike Loundy will be in touch') && intro.subject === 'Coastal Edge: meet Mike Loundy' && intro.to[0] === 'ana@gmail.com'
-    && intro.cc.includes('agent@example.org') && intro.cc.includes('owner@example.org') && intro.text.includes('732-330-6651') && intro.text.includes('Weekday evenings'),
-    'confirming a tour sends the intro to the buyer with Mike and the owner copied', intro.subject);
+    && intro.cc.includes('agent@example.org') && !intro.cc.includes('owner@example.org') && intro.text.includes('732-330-6651') && intro.text.includes('Weekday evenings'),
+    'confirming a tour sends the intro to the buyer with only Mike copied', intro.subject);
   let n = mails.length;
   await run(vet, { method: 'POST', headers: {}, body: { ...q } });
   check(mails.length === n, 'pressing it twice does not send a second intro');
