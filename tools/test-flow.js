@@ -3,7 +3,8 @@
 const path = require('path');
 const root = path.join(__dirname, '..');
 Object.assign(process.env, { LEAD_FLOW: 'on', KV_REST_API_URL: 'https://kv.test', KV_REST_API_TOKEN: 'x', RESEND_API_KEY: 'test', LEAD_SECRET: 's3cret',
-  AGENT_NAME: 'Mike Loundy', AGENT_EMAIL: 'agent@example.org', AGENT_PHONE: '732-330-6651', OWNER_EMAIL: 'owner@example.org', CRON_SECRET: 'cron' });
+  AGENT_NAME: 'Mike Loundy', AGENT_EMAIL: 'agent@example.org', AGENT_PHONE: '732-330-6651', OWNER_EMAIL: 'owner@example.org', CRON_SECRET: 'cron', SHEET_WEBHOOK_URL: 'https://sheet.test', SHEET_SECRET: 'sh' });
+const rows = {};
 const store = {}, zset = {}, mails = [];
 global.fetch = async (url, o) => {
   const body = JSON.parse(o.body);
@@ -13,6 +14,7 @@ global.fetch = async (url, o) => {
     else if (cmd === 'ZADD') { zset[b] = Number(a); result = 1; } else if (cmd === 'ZRANGEBYSCORE') result = Object.keys(zset).filter((id) => zset[id] >= Number(a));
     return { ok: true, json: async () => ({ result }) };
   }
+  if (url.startsWith('https://sheet.test')) { if (body.secret === 'sh') Object.assign(rows[body.fields['Lead ID']] = rows[body.fields['Lead ID']] || {}, body.fields); return { ok: true }; }
   mails.push(body); return { ok: true, text: async () => '' };
 };
 const dns = require('dns').promises; dns.resolveMx = async () => [{ exchange: 'mx.gmail.com' }];
@@ -67,6 +69,13 @@ const btn = (mail, label) => { const m = mail.text.match(new RegExp(label + ': (
   check(last().subject === 'Buyer feedback (great): Ana Ortiz' && last().text.includes('very helpful'), 'feedback and comments are emailed to the owner');
   r = await run(follow, { headers: {} }); check(r.status === 401, 'the daily job refuses calls without the cron secret');
   r = await run(follow, { headers: { authorization: 'Bearer cron' } }); check(r.status === 200, 'the daily job runs with the cron secret');
+  const row = rows[id] || {};
+  check(row.Name === 'Ana Ortiz' && row['Spam score'] === 0 && row.Result === 'Emailed' && row.Answer === 'Tour (Weekday evenings)' && row['Intro to Mike'] && row['Contact confirmed'] === 'No, alert sent' && row.Rating === 'Great' && row.Comment.includes('helpful'),
+    'the Google Sheet row follows the lead: score, answer, intro, contact, rating', JSON.stringify({ s: row['Spam score'], r: row.Result, a: row.Answer, c: row['Contact confirmed'] }));
+  await run(lead, { method: 'POST', headers: { host: 'www.coastaledgenj.com', origin: 'https://www.coastaledgenj.com', 'x-forwarded-for': '7.7.7.8' },
+    body: { js: 1, elapsed: 30000, name: 'Spam Co', email: 'sp@gmail.com', message: 'SEO and backlinks https://a.example www.b.example' } });
+  const held = Object.values(rows).find((r) => r.Name === 'Spam Co');
+  check(held && held.Result === 'Held as spam' && held['Spam score'] >= 80, 'held spam is still logged in the sheet with its score', held && held['Spam score']);
   process.env.LEAD_FLOW = '';
   check((await flow.start({ name: 'X' }, 'x@gmail.com', 0)) === false, 'with LEAD_FLOW off nothing starts');
 })();

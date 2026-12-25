@@ -71,6 +71,10 @@ The sales phone number is set once, in `sitedata.py` (`phone_display` and `phone
 
 To turn it on, in Vercel: verify coastaledgenj.com in Resend, add Storage > Upstash Redis to the project (sets KV_REST_API_URL and KV_REST_API_TOKEN), then set AGENT_NAME, AGENT_EMAIL, AGENT_PHONE, OWNER_EMAIL, LEAD_SECRET and CRON_SECRET (any long random text), and LEAD_FLOW=on. Redeploy. `node tools/test-flow.js` tests it without sending anything.
 
+## Google Sheet of every lead
+
+`lib/sheet.js` writes one row per lead (spam score, result, answer, intro to Mike, contact confirmed, rating) to the owner's sheet "Coastal Edge Website Leads" through the Apps Script in `tools/sheet-script.gs`. Off until `SHEET_WEBHOOK_URL` and `SHEET_SECRET` are set in Vercel. Bots dropped by the trap field are not logged; held spam is.
+
 ## Checks
 
 `node tools/test-api.js` runs the lead and assistant functions against stand-ins. Nothing is sent.
