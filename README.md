@@ -59,6 +59,18 @@ Every form and the assistant go through the checks in `lib/lead.js`. No outside 
 
 The sales phone number is set once, in `sitedata.py` (`phone_display` and `phone_tel`). It shows in the footer, on the contact page, in the phone menu and in the FAQ, and the assistant gives it when asked.
 
+## Lead vetting and follow-up (off until LEAD_FLOW=on)
+
+`lib/flow.js`, `api/vet.js` (the email buttons) and `api/followup.js` (run daily by Vercel at 15:00 UTC). Flowchart: `Coastal Edge lead workflow.pdf` in the project files.
+
+1. A lead scoring under 20 gets an email from info@ with buttons: tour, call me, email me, just browsing.
+2. Tour or questions: intro email to the buyer, agent and owner copied, with the agent's phone and the buyer's details.
+3. Day 2: "Did Mike reach you?" Not yet, or no answer by day 4, emails the owner and the agent.
+4. About day 12: "How was your experience?" The answer goes to the owner.
+5. Mondays: summary of the last 30 days to the owner.
+
+To turn it on, in Vercel: verify coastaledgenj.com in Resend, add Storage > Upstash Redis to the project (sets KV_REST_API_URL and KV_REST_API_TOKEN), then set AGENT_NAME, AGENT_EMAIL, AGENT_PHONE, OWNER_EMAIL, LEAD_SECRET and CRON_SECRET (any long random text), and LEAD_FLOW=on. Redeploy. `node tools/test-flow.js` tests it without sending anything.
+
 ## Checks
 
 `node tools/test-api.js` runs the lead and assistant functions against stand-ins. Nothing is sent.

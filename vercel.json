@@ -6,6 +6,7 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "functions": { "api/*.js": { "maxDuration": 30 } },
+  "crons": [{ "path": "/api/followup/", "schedule": "0 15 * * *" }],
   "redirects": [
     { "source": "/wp-content/uploads/2025/02/Coastal_Edge_Unit_:n.pdf", "destination": "/floor-plans/plan-:n/", "permanent": true },
     { "source": "/wp-content/uploads/2024/04/CE-Book-2024-R3.pdf", "destination": "/brochure/", "permanent": true },
