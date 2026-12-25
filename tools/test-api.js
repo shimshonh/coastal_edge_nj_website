@@ -59,7 +59,27 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
 
   const last_ = () => mails[mails.length - 1].body;
   r = await call(lead, { ...human, kind: 'tour', name: 'Sam Rivera', email: 'Sam@Gmail.com', phone: '(732) 830-1234', date: '2026-11-20', unit: '207' }, '5.5.5.5');
-  check(r.status === 200 && r.body.ok && !last_().subject.includes('spam') && last_().reply_to === 'sam@gmail.com', 'a real form lead is emailed clean', last_().subject);
+  check(r.status === 200 && r.body.ok && !last_().subject.includes('spam') && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Spam score: 0 of 100'), 'a real form lead is emailed clean, with score 0', last_().subject);
+  check(!mails.some((m) => m.body.subject.startsWith('Thanks for your interest')), 'no thank-you email while AUTO_REPLY is off');
+  process.env.AUTO_REPLY = 'on';
+  r = await call(lead, { ...human, kind: 'tour', name: 'Ana Ortiz', email: 'ana@gmail.com' }, '5.5.5.11');
+  check(last_().subject.startsWith('Thanks for your interest') && last_().to[0] === 'ana@gmail.com' && last_().from.includes('info@coastaledgenj.com') && last_().text.startsWith('Hi Ana,'), 'with AUTO_REPLY on, a clean lead gets a thank-you from info@', last_().from);
+  r = await call(lead, { js: 1, elapsed: 400, name: 'Quick Quinn', email: 'quinn@aol.com' }, '5.5.5.11');
+  check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('[Possible spam'), 'a doubtful lead gets no thank-you');
+  process.env.AUTO_REPLY = '';
+  // Claude second opinion: only with ANTHROPIC_API_KEY. It can raise the score, never lower it below the rules.
+  process.env.ANTHROPIC_API_KEY = 'test';
+  script = [{ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 's1', name: 'score', input: { score: 92, reason: 'offers financing to the developer' } }] }];
+  let nm = mails.length;
+  r = await call(lead, { ...human, name: 'Lou Grant', email: 'lou@gmail.com', message: 'We fund condo projects fast, want to talk terms?' }, '5.5.5.12');
+  check(r.body.ok && mails.length === nm && calls[calls.length - 1].model === 'claude-opus-5-5', 'a pitch the rules miss is held when Claude scores it 92');
+  script = [{ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 's2', name: 'score', input: { score: 5, reason: 'buyer asking about a unit' } }] }];
+  r = await call(lead, { ...human, name: 'Kim Park', email: 'kim@gmail.com', message: 'Is the top floor unit still for sale?' }, '5.5.5.12');
+  check(last_().subject.startsWith('Website inquiry: Kim') && last_().text.includes('AI score 5'), 'a real question with a low AI score is emailed clean', last_().subject);
+  script = [];
+  r = await call(lead, { ...human, name: 'Lee Fox', email: 'lee@gmail.com', message: 'Hello' }, '5.5.5.12');
+  check(r.body.ok && last_().subject.startsWith('Website inquiry: Lee'), 'if Claude does not answer, the rule score is used alone');
+  delete process.env.ANTHROPIC_API_KEY;
   let n = mails.length;
   r = await call(lead, { ...human, name: 'Bot', email: 'b@gmail.com', website: 'http://x.co' }, '5.5.5.6');
   check(r.body.ok && mails.length === n, 'hidden field stops bots without sending');
@@ -72,11 +92,14 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   const r4 = await call(lead, { ...human, name: 'Pat Doe', email: 'pat@nomail.test' }, '5.5.5.7');
   check(r.status === 400 && r3.status === 400 && r4.status === 400 && mails.length === n, 'throwaway and dead email addresses are sent back to fix', r.body.error + ' | ' + r3.body.error);
   r = await call(lead, { ...human, name: 'Pat Doe', email: 'pat@gmial-typo.co', phone: '732-830-1234' }, '5.5.5.8');
-  check(r.body.ok && mails.length === n + 1 && !last_().reply_to && last_().subject.startsWith('[Possible spam]'), 'bad email with a real phone still gets through, marked', last_().subject);
+  check(r.body.ok && mails.length === n + 1 && !last_().reply_to && last_().subject.startsWith('[Possible spam'), 'bad email with a real phone still gets through, marked', last_().subject);
   r = await call(lead, { js: 1, elapsed: 400, name: 'Fast Fred', email: 'fred@aol.com' }, '5.5.5.9');
-  check(r.body.ok && last_().subject.startsWith('[Possible spam]') && last_().text.includes('within 3 seconds'), 'a form sent in under 3 seconds is marked as possible spam');
+  check(r.body.ok && last_().subject.startsWith('[Possible spam') && last_().text.includes('within 3 seconds'), 'a form sent in under 3 seconds is marked as possible spam');
+  n = mails.length;
   r = await call(lead, { ...human, name: 'Mark Agency', email: 'mark@gmail.com', message: 'We offer SEO and backlinks, see https://rank.example and www.more.example' }, '5.5.5.9');
-  check(r.body.ok && last_().subject.startsWith('[Possible spam]') && last_().text.includes('sales pitch') && last_().text.includes('several links'), 'sales pitches with links are marked as possible spam');
+  check(r.body.ok && mails.length === n && last_().subject.indexOf('Mark') < 0, 'a sales pitch with several links scores 80 or more and is held, not emailed');
+  r = await call(lead, { ...human, name: 'Mia Vendor', email: 'mia@gmail.com', message: 'We do digital marketing for builders, reply to learn more' }, '5.5.5.9');
+  check(r.body.ok && last_().subject.startsWith('[Possible spam 45]') && last_().text.includes('sales pitch (+45)'), 'a softer pitch is emailed with its score in the subject', last_().subject);
   r = await call(lead, { ...human, name: 'Jo Lee', email: 'jo@gmail.com', phone: '111-111-1111', message: 'Is 405 still available? We would like to see it Saturday.', _headers: { origin: 'https://other.example' } }, '5.5.5.10');
   check(r.body.ok && last_().text.includes('not a real number') && last_().text.includes('outside the website'), 'fake phone numbers and posts from other sites are marked');
   n = mails.length;

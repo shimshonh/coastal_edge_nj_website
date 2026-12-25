@@ -49,7 +49,12 @@ Every form and the assistant go through the checks in `lib/lead.js`. No outside 
 
 - Dropped without an email: a hidden field only bots fill in, and anything not sent by the site's own script.
 - Sent back to the visitor to fix: no name, a made up or throwaway email address, an email domain that cannot receive mail (unless a real phone number was given).
-- Emailed with `[Possible spam]` at the start of the subject: sent within 3 seconds of opening the page, sent from outside the website, links or sales pitch wording in the message, a name that is not a name, a phone number that cannot be real. Make a mail filter on that subject to keep these out of the main inbox.
+- Every other lead gets a spam score from 0 to 100. Each warning sign adds points (sent within 3 seconds, sent from outside the website, links, sales pitch wording, a name that is not a name, a fake phone, an email that does not work). When `ANTHROPIC_API_KEY` is set, Claude also reads the lead and gives its own score, and the higher of the two counts.
+  - Under 20: emailed as normal. The score is at the bottom of the email.
+  - 20 to 79: emailed with `[Possible spam NN]` at the start of the subject. A mail filter on that subject keeps them out of the main inbox.
+  - 80 or more: not emailed. Kept in the Vercel logs, and sent to `LEAD_SPAM_TO` if set.
+  - Change the cut offs with `SPAM_FLAG` and `SPAM_HOLD`.
+- Thank-you email: with `AUTO_REPLY=on`, a lead scoring under 20 gets a thank-you from info@coastaledgenj.com asking if they prefer a call or email and the best time. Turn it on only after the domain is verified in Resend.
 - Each visitor is limited to 8 forms and 30 assistant questions per 10 minutes. The assistant only answers requests that come from the chat box on this website.
 
 The sales phone number is set once, in `sitedata.py` (`phone_display` and `phone_tel`). It shows in the footer, on the contact page, in the phone menu and in the FAQ, and the assistant gives it when asked.
