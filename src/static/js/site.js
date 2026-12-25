@@ -83,7 +83,13 @@
     var done = $('[data-form-done]', form); done.hidden = false;
     var link = $('[data-download-link]', done), txt = $('[data-done-text]', done);
     if (dl) { link.href = dl; link.hidden = false; txt.textContent = returning ? 'Welcome back. Your download is ready.' : 'Your download is ready. The sales team will also follow up with you.'; }
-    else { link.hidden = true; txt.textContent = 'The sales team will be in touch shortly.'; }
+    else {
+      link.hidden = true;
+      var k = form.kind ? form.kind.value : '';
+      txt.textContent = k === 'tour' ? 'We got your tour request. The sales team will reach out shortly to confirm a time.'
+        : k === 'pricing' ? 'We got your request. The sales team will send pricing shortly.'
+        : 'The sales team will be in touch shortly.';
+    }
   }
   $$('[data-lead-form]').forEach(function (form) {
     form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
