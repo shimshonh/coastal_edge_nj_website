@@ -5,6 +5,7 @@ const root = path.join(__dirname, '..');
 Object.assign(process.env, { LEAD_FLOW: 'on', KV_REST_API_URL: 'https://kv.test', KV_REST_API_TOKEN: 'x', RESEND_API_KEY: 'test', LEAD_SECRET: 's3cret',
   AGENT_NAME: 'Mike Loundy', AGENT_EMAIL: 'agent@example.org', AGENT_PHONE: '732-330-6651', OWNER_EMAIL: 'owner@example.org', CRON_SECRET: 'cron', SHEET_WEBHOOK_URL: 'https://sheet.test', SHEET_SECRET: 'sh' });
 const rows = {};
+let picks = [];
 const store = {}, zset = {}, mails = [];
 global.fetch = async (url, o) => {
   const body = JSON.parse(o.body);
@@ -14,6 +15,7 @@ global.fetch = async (url, o) => {
     else if (cmd === 'ZADD') { zset[b] = Number(a); result = 1; } else if (cmd === 'ZRANGEBYSCORE') result = Object.keys(zset).filter((id) => zset[id] >= Number(a));
     return { ok: true, json: async () => ({ result }) };
   }
+  if (url.startsWith('https://sheet.test') && body.action === 'examples') return { ok: true, json: async () => picks };
   if (url.startsWith('https://sheet.test')) { if (body.secret === 'sh') Object.assign(rows[body.fields['Lead ID']] = rows[body.fields['Lead ID']] || {}, body.fields); return { ok: true }; }
   mails.push(body); return { ok: true, text: async () => '' };
 };
@@ -76,6 +78,16 @@ const btn = (mail, label) => { const m = mail.text.match(new RegExp(label + ': (
     body: { js: 1, elapsed: 30000, name: 'Spam Co', email: 'sp@gmail.com', message: 'SEO and backlinks https://a.example www.b.example' } });
   const held = Object.values(rows).find((r) => r.Name === 'Spam Co');
   check(held && held.Result === 'Held as spam' && held['Spam score'] >= 80, 'held spam is still logged in the sheet with its score', held && held['Spam score']);
+  const sheet = require(path.join(root, 'lib/sheet'));
+  const { scoreLead } = require(path.join(root, 'lib/lead'));
+  picks = [{ pick: 'Spam', name: 'Joe', email: 'Pitch@Vendor.com', message: 'hi' }, { pick: 'Real', name: 'Pat', email: 'pat@gmail.com', message: 'SEO' }];
+  sheet.resetExamples();
+  let s = await scoreLead({ name: 'Joe', email: 'pitch@vendor.com', message: 'Interested in a unit' }, []);
+  check(s.score === 100 && s.level === 'hold' && s.why.join().includes('marked this sender as spam'), 'a sender marked Spam in the sheet is held next time', s.score);
+  s = await scoreLead({ name: 'Pat', email: 'pat@gmail.com', message: 'SEO' }, ['pitch']);
+  check(s.score === 0 && s.level === 'ok', 'a sender marked Real in the sheet goes through', s.score);
+  s = await scoreLead({ name: 'New', email: 'new@gmail.com', message: 'tour please' }, []);
+  check(s.score === 0, 'other senders are scored as usual', s.score);
   process.env.LEAD_FLOW = '';
   check((await flow.start({ name: 'X' }, 'x@gmail.com', 0)) === false, 'with LEAD_FLOW off nothing starts');
 })();
