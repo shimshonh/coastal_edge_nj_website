@@ -12,7 +12,8 @@ module.exports = async function handler(req, res) {
     if (check.drop) { console.log('Lead dropped: ' + check.drop); return res.end(JSON.stringify({ ok: true })); }
     const out = await sendLead(body, { flags: check.flags });
     res.statusCode = out.ok ? 200 : out.status || 500;
-    res.end(JSON.stringify(out.ok ? { ok: true } : { ok: false, error: out.error }));
+    // q (qualified) is true only for leads in the clean spam band. The page counts those as Google Ads conversions.
+    res.end(JSON.stringify(out.ok ? { ok: true, q: !out.flagged && !out.held } : { ok: false, error: out.error }));
   } catch (err) {
     console.error(err);
     res.statusCode = 500; res.end(JSON.stringify({ ok: false, error: 'Server error.' }));
