@@ -110,7 +110,7 @@
       var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending';
       fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error('bad'); e.say = r.status === 400 && j.error; throw e; } return j; }); })
-        .then(function () { store('ce_lead', '1'); track('lead_submit', { lead_kind: data.kind, unit: data.unit || '', plan: data.plan || '' }); showDone(form, false); })
+        .then(function (j) { store('ce_lead', '1'); track('lead_submit', { lead_kind: data.kind, unit: data.unit || '', plan: data.plan || '' }); if (j && j.q) track('qualified_lead', { lead_kind: data.kind }); showDone(form, false); })
         .catch(function (e) { err.textContent = e.say || 'Sorry, that did not go through. Please try again or call ' + CE.phone + '.'; err.hidden = false; })
         .then(function () { btn.disabled = false; btn.textContent = label; });
     });
@@ -220,7 +220,7 @@
       var wait = add('assistant', 'Typing', 'typing');
       fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), page: location.pathname, session: sid, n: asked, js: 1, elapsed: Date.now() - t0 }) })
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
-        .then(function (j) { wait.remove(); add('assistant', j.reply); history.push({ role: 'assistant', content: j.reply }); if (j.lead_saved) { store('ce_lead', '1'); track('lead_submit', { lead_kind: 'chat' }); } })
+        .then(function (j) { wait.remove(); add('assistant', j.reply); history.push({ role: 'assistant', content: j.reply }); if (j.lead_saved) { store('ce_lead', '1'); track('lead_submit', { lead_kind: 'chat' }); if (j.q) track('qualified_lead', { lead_kind: 'chat' }); } })
         .catch(function () { wait.remove(); history.pop(); add('assistant', 'Sorry, I cannot answer right now. Please call ' + CE.phone + ' or use the form at /contact/ and the sales team will help you.'); })
         .then(function () { busy = false; });
     };
