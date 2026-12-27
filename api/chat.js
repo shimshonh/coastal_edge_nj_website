@@ -76,7 +76,7 @@ module.exports = async function handler(req, res) {
     if (/^claude-(opus|fable)/.test(MODEL)) { params.betas = ['server-side-fallback-2026-07-01']; params.fallbacks = 'default'; }
 
     client = client || new Anthropic();
-    let leadSaved = false, leadId = '', leadClean = false, reply = '';
+    let leadSaved = false, leadId = '', leadClean = false, leadTier = '', reply = '';
     for (let turn = 0; turn < 3; turn++) {
       const response = await client.beta.messages.create({ ...params, messages });
       if (response.stop_reason === 'refusal') { reply = FALLBACK; break; }
@@ -95,7 +95,7 @@ module.exports = async function handler(req, res) {
             kind: 'chat', name: i.name, email: i.email, phone: i.phone, unit: i.unit, plan: i.plan,
             interest: i.request, time: i.preferred_time, prefer: i.contact_preference, message: i.notes, page: body.page,
           }, { flags: contentFlags({ name: i.name, message: i.notes }) });
-          if (result.ok) { leadSaved = true; leadId = result.id; leadClean = !!result.q; }
+          if (result.ok) { leadSaved = true; leadId = result.id; leadClean = !!result.q; leadTier = result.tier || ''; }
         }
         results.push({ type: 'tool_result', tool_use_id: use.id, is_error: !result.ok,
           content: result.ok ? 'Saved. The sales team has the request.' : `Not saved: ${result.error} Ask the visitor to check their details, or to call ${facts.site.phone_display}.` });
@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
         Questions: Math.max(1, Math.min(500, Number(body.n) || 1)), ...(leadSaved ? { 'Left contact': 'Yes', 'Lead ID': leadId } : {}) },
       `[${at}] Visitor: ${String(asked && asked.content || '').slice(0, 1500)}\n[${at}] Assistant: ${reply}`);
     }
-    res.end(JSON.stringify({ reply, lead_saved: leadSaved, q: leadClean }));
+    res.end(JSON.stringify({ reply, lead_saved: leadSaved, ...(leadClean ? { q: leadTier } : {}) }));
   } catch (err) {
     console.error(err);
     res.statusCode = 500; res.end(JSON.stringify({ error: 'Assistant unavailable.' }));

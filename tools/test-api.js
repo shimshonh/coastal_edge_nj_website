@@ -59,19 +59,19 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
 
   const last_ = () => mails[mails.length - 1].body;
   r = await call(lead, { ...human, kind: 'tour', name: 'Sam Rivera', email: 'Sam@Gmail.com', phone: '(732) 830-1234', date: '2026-11-20', unit: '207' }, '5.5.5.5');
-  check(r.status === 200 && r.body.ok && last_().subject.startsWith('Lead quality 8/10: Tour request from Sam') && r.body.q === true && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Lead quality: 8 of 10, High'), 'a tour request with a date and phone is High and counts for Google Ads', last_().subject);
+  check(r.status === 200 && r.body.ok && last_().subject.startsWith('Lead quality 8/10: Tour request from Sam') && r.body.q === 'high' && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Lead quality: 8 of 10, High'), 'a tour request with a date and phone is High and counts for Google Ads', last_().subject);
   check(!mails.some((m) => m.body.subject.startsWith('Thanks for your interest')), 'no thank-you email while AUTO_REPLY is off');
   process.env.AUTO_REPLY = 'on';
   r = await call(lead, { ...human, kind: 'tour', name: 'Ana Ortiz', email: 'ana@gmail.com' }, '5.5.5.11');
   check(last_().subject.startsWith('Thanks for your interest') && last_().to[0] === 'ana@gmail.com' && last_().from.includes('info@coastaledgenj.com') && last_().text.startsWith('Hi Ana,'), 'with AUTO_REPLY on, a clean lead gets a thank-you from info@', last_().from);
   let nr = mails.length;
   r = await call(lead, { ...human, name: 'Rae Moss', email: 'rae@gmail.com', message: 'Hi, I am looking to rent a 2 bedroom, I have a Section 8 voucher' }, '5.5.5.13');
-  check(r.body.ok && r.body.q === false && mails.length === nr + 1 && last_().subject === 'Thanks for reaching out to Coastal Edge' && last_().to[0] === 'rae@gmail.com' && last_().text.includes("don't have any homes for rent"), 'a rental ask is held and gets only the polite "not for rent" reply', last_().subject);
+  check(r.body.ok && r.body.q === undefined && mails.length === nr + 1 && last_().subject === 'Thanks for reaching out to Coastal Edge' && last_().to[0] === 'rae@gmail.com' && last_().text.includes("don't have any homes for rent"), 'a rental ask is held and gets only the polite "not for rent" reply', last_().subject);
   nr = mails.length;
   r = await call(lead, { ...human, name: 'Ben Cole', email: 'ben@gmail.com', phone: '732-830-1234', unit: '502', message: 'Thinking of buying 502. Can I rent it out in the summer?' }, '5.5.5.13');
   check(mails.length === nr + 2 && mails[nr].body.subject.includes('Ben Cole') && last_().subject === 'Thanks for your interest in Coastal Edge', 'a buyer asking about renting it out is not treated as a rental ask', mails[nr].body.subject);
   r = await call(lead, { js: 1, elapsed: 400, name: 'Quick Quinn', email: 'quinn@aol.com' }, '5.5.5.11');
-  check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('Lead quality 4/10:') && r.body.q === false, 'a Low lead gets no thank-you and is not a Google Ads conversion');
+  check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('Lead quality 4/10:') && r.body.q === undefined, 'a Low lead gets no thank-you and is not a Google Ads conversion');
   process.env.AUTO_REPLY = '';
   // Claude scores 1 to 10 when ANTHROPIC_API_KEY is set. The rules can only lower its score.
   process.env.ANTHROPIC_API_KEY = 'test';
@@ -81,7 +81,7 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   check(r.body.ok && mails.length === nm && calls[calls.length - 1].model === 'claude-opus-5-5', 'a pitch the rules miss is held when Claude scores it 2');
   script = [{ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 's2', name: 'score', input: { score: 6, reason: 'buyer asking about a unit' } }] }];
   r = await call(lead, { ...human, name: 'Kim Park', email: 'kim@gmail.com', message: 'Is the top floor unit still for sale?' }, '5.5.5.12');
-  check(last_().subject.startsWith('Lead quality 6/10: Website inquiry from Kim') && last_().text.includes('AI read: buyer asking'), 'Claude\'s score is used and shown with its bucket', last_().subject);
+  check(last_().subject.startsWith('Lead quality 6/10: Website inquiry from Kim') && r.body.q === 'medium' && last_().text.includes('AI read: buyer asking'), 'Claude\'s score is used and shown with its bucket', last_().subject);
   script = [];
   r = await call(lead, { ...human, name: 'Lee Fox', email: 'lee@gmail.com', message: 'Hello' }, '5.5.5.12');
   check(r.body.ok && last_().subject.startsWith('Lead quality 4/10: Website inquiry from Lee'), 'if Claude does not answer, a score is guessed from the form');
@@ -105,7 +105,7 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   r = await call(lead, { ...human, name: 'Mark Agency', email: 'mark@gmail.com', message: 'We offer SEO and backlinks, see https://rank.example and www.more.example' }, '5.5.5.9');
   check(r.body.ok && mails.length === n && last_().subject.indexOf('Mark') < 0, 'a sales pitch with links is Bad and held, not emailed');
   r = await call(lead, { ...human, name: 'Mia Vendor', email: 'mia@gmail.com', message: 'We do digital marketing for builders, reply to learn more' }, '5.5.5.9');
-  check(r.body.ok && mails.length === n && r.body.q === false, 'a sales pitch without links is also held', mails.length - n);
+  check(r.body.ok && mails.length === n && r.body.q === undefined, 'a sales pitch without links is also held', mails.length - n);
   r = await call(lead, { ...human, name: 'Al Ray', email: 'al@gmail.com', phone: '732-830-1234', unit: '405', message: 'Do you have affordable housing units?' }, '5.5.5.9');
   check(r.body.ok && last_().subject.startsWith('Lead quality 4/10:') && last_().text.includes('affordable housing'), 'anything about affordable housing is Low', last_().subject);
   r = await call(lead, { ...human, name: 'Jo Lee', email: 'jo@gmail.com', phone: '111-111-1111', message: 'Is 405 still available? We would like to see it Saturday.', _headers: { origin: 'https://other.example' } }, '5.5.5.10');
