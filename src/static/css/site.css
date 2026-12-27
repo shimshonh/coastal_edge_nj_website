@@ -479,3 +479,11 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .video-play svg { margin-left: 4px; }
 .video-cta { margin-top: 26px; }
 .video-tag { position: absolute; z-index: 1; top: 14px; right: 14px; padding: 5px 10px; border-radius: 4px; background: rgba(20, 30, 36, .6); color: #fff; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+/* residence and guide pages */
+.unit-price { font-size: 1.25rem; margin: 6px 0 10px; } .unit-price strong { color: var(--clay); }
+.unit-building { max-width: 70ch; margin-bottom: 22px; }
+.guide h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 34px 0 10px; }
+.guide p { max-width: 68ch; }
+.guide-img img { width: 100%; height: auto; border-radius: 4px; }
+.guide .btn-row { margin-top: 34px; flex-wrap: wrap; }

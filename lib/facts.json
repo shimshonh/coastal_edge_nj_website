@@ -8,14 +8,14 @@
   "state": "NJ",
   "zip": "08751",
   "tour_3d": "https://kuula.co/share/hfWdk/collection/7bf7K",
-  "updated": "November 22, 2026",
+  "updated": "December 27, 2026",
   "owner_portal": "https://townsmen.co/payonline/"
  },
  "summary": "36 residences on floors 2 to 5 (floors 2 and 3 have plans 1 to 8, floors 4 and 5 have plans 1 to 10). Construction is complete and homes are ready for move in. One block from the beach and boardwalk.",
  "counts": {
-  "available": 21,
+  "available": 20,
   "under_contract": 2,
-  "sold": 13
+  "sold": 14
  },
  "plans": [
   {
@@ -225,7 +225,7 @@
   {
    "unit": 402,
    "plan": "Plan 02",
-   "status": "Under contract",
+   "status": "Sold",
    "listed_price": null
   },
   {
@@ -244,8 +244,7 @@
    "unit": 405,
    "plan": "Plan 05",
    "status": "Available",
-   "listed_price": "$789,000",
-   "note": "Just listed"
+   "listed_price": "$789,000"
   },
   {
    "unit": 406,
@@ -287,8 +286,7 @@
    "unit": 502,
    "plan": "Plan 02",
    "status": "Available",
-   "listed_price": "$768,900",
-   "note": "Just listed"
+   "listed_price": "$768,900"
   },
   {
    "unit": 503,
@@ -299,16 +297,14 @@
   {
    "unit": 504,
    "plan": "Plan 04",
-   "status": "Available",
-   "listed_price": "$874,900",
-   "note": "Just listed"
+   "status": "Under contract",
+   "listed_price": null
   },
   {
    "unit": 505,
    "plan": "Plan 05",
    "status": "Sold",
-   "listed_price": null,
-   "note": "Recently sold"
+   "listed_price": null
   },
   {
    "unit": 506,
@@ -439,6 +435,12 @@
   }
  ],
  "pages": {
+  "residence_207": "/residences/207/",
+  "residence_405": "/residences/405/",
+  "residence_502": "/residences/502/",
+  "living_in_seaside_heights": "/guides/living-in-seaside-heights/",
+  "short_term_rentals": "/guides/short-term-rentals/",
+  "beach_and_boardwalk": "/guides/beach-and-boardwalk/",
   "availability": "/availability/",
   "floor_plans": "/floor-plans/",
   "amenities": "/amenities/",

@@ -32,7 +32,7 @@ SITE = {
     "manager_phone": "732-988-0048",
     "manager_tel": "+17329880048",
     "manager_email": "general@townsmen.co",
-    "updated": "November 22, 2026",
+    "updated": "December 27, 2026",
 }
 
 EXPOSURE = {
@@ -69,23 +69,25 @@ for n, beds, den, baths, sf, deck, exp, note in _PLANS:
         "floors": "Floors 4 and 5" if n >= 9 else "Floors 2 to 5",
     })
 
-# Status per unit, from the "Pricing and Sales" sheet (tab PRICING 11-10-26).
+# Status per unit, from the "Pricing and Sales" sheet (tab PRICING 11-10-26, checked 12/27/2026).
 # A = available, U = under contract, S = sold.
 _STATUS = {
     2: "AASSSSAS",
     3: "AAUAASSA",
-    4: "AUSAAASAAA",
-    5: "AAAASASSSA",
+    4: "ASSAAASAAA",
+    5: "AAAUSASSSA",
 }
 
 # Only units that are publicly listed AND available. Source: MLS, checked 11/16/2026; 502 listed 11/21/2026 (MLS 22636606).
-PUBLIC_PRICES = {207: 899000, 405: 789000, 502: 768900, 504: 874900}
+# 504 went under contract in November 2026, so its price is off. Each listed unit also gets its own page (/residences/<num>/).
+PUBLIC_PRICES = {207: 899000, 405: 789000, 502: 768900}
 UNIT_NOTES = {504: "Top floor"}
 
 # Tags on the unit list. Use them only for real, recent events and clear them after a month or so.
 # "new" = Just listed (must be available). "sold" = Recently sold (must be sold).
 # 405 relisted 11/13/2026. 502 listed 11/21/2026. 504 listed on the MLS in November 2026. 505 closed 11/6/2026.
-UNIT_TAGS = {405: "new", 502: "new", 504: "new", 505: "sold"}
+# Cleared 12/27/2026: all were more than a month old.
+UNIT_TAGS = {}
 TAG_LABEL = {"new": "Just listed", "sold": "Recently sold"}
 
 STATUS_LABEL = {"A": "Available", "U": "Under contract", "S": "Sold"}
@@ -183,6 +185,86 @@ GALLERY = [
     ("render-rec", "Rendering of the recreation room", "Amenities", "Rendering"),
     ("aerial-town", "Aerial view of the beach, boardwalk and town", "Location", ""),
     ("render-conference", "Rendering of the conference room", "Amenities", "Rendering"),
+]
+
+# Guide pages for people searching about the town and the building. Linked from the footer, not the menu.
+# Keep them factual: nothing here may promise rental income, prices or rules that are not in the association documents.
+GUIDES = [
+    {
+        "slug": "living-in-seaside-heights",
+        "title": "Living in Seaside Heights, NJ | A Guide from Coastal Edge",
+        "desc": "What it is like to live in Seaside Heights, New Jersey: the beach and the bay, getting here, the seasons, and what owning at Coastal Edge includes.",
+        "eyebrow": "Guide", "h1": "Living in Seaside Heights",
+        "intro": "Seaside Heights is a small beach town on the barrier island in Ocean County, New Jersey, with the Atlantic Ocean on one side and Barnegat Bay on the other. Coastal Edge sits at 401 Boulevard, one block from the beach and the boardwalk.",
+        "img": "aerial-town", "img_alt": "The beach, boardwalk and town of Seaside Heights from above",
+        "sections": [
+            ("Beach on one side, bay on the other", [
+                "The town is only a few blocks wide. Walk east from Coastal Edge and you reach the sand and the boardwalk in about a block. Walk west and you reach Barnegat Bay, where people go for sunsets, boating, kayaking and crabbing.",
+                "The Boulevard runs the length of town with restaurants, coffee and shops, so most errands can be done on foot.",
+            ]),
+            ("Getting here", [
+                "Most people come in on Route 37 from Toms River, over the bridge to the island. The Garden State Parkway connects at exit 82. By car Coastal Edge is about 49 miles from Trenton, 65 miles from Philadelphia and 83 miles from New York City.",
+            ]),
+            ("Summer and the rest of the year", [
+                "Summer is the busy season, with the boardwalk, rides and beach in full swing. After Labor Day the town gets much quieter, and many owners like it best in the spring and fall. The heated indoor pool at Coastal Edge means you can swim all year.",
+            ]),
+            ("What owning at Coastal Edge includes", [
+                "Every residence has a private deck, laundry inside the home and assigned covered parking in the building garage, which is compatible with electric vehicle charging. The building has an elevator, a heated indoor pool and sauna, a rooftop observation deck, a fitness center, a recreation room, a business center and a pet wash station.",
+                "Construction is complete, and homes are sold with a 10 year new home warranty. The building is part of a long term tax abatement agreement with the Borough of Seaside Heights, and association fees are roughly $700 a month for the homes currently listed. The sales team can give you the exact figures for any residence.",
+            ]),
+        ],
+        "links": [("See available residences", "/availability/"), ("The neighborhood", "/neighborhood/"), ("Amenities", "/amenities/")],
+    },
+    {
+        "slug": "short-term-rentals",
+        "title": "Short Term Rental Rules at Coastal Edge, Seaside Heights NJ",
+        "desc": "A plain summary of the short term rental rules at Coastal Edge condos in Seaside Heights: minimum stay, guest age, registration and house rules.",
+        "eyebrow": "Guide", "h1": "Short term rentals at Coastal Edge",
+        "intro": "Owners at Coastal Edge may rent their homes, including short term rentals, as long as they follow the condominium association's rules and the Borough of Seaside Heights requirements. Here is a plain summary of the main points.",
+        "img": "front-wide", "img_alt": "Coastal Edge at dusk on the Boulevard",
+        "sections": [
+            ("The main rules", [
+                "Each rental must be at least three nights, or longer if the Borough requires it.",
+                "The person renting must be at least 25 years old.",
+                "No animals are allowed with rentals of less than a year.",
+                "The association's board may ask an owner for proof of insurance and a bond.",
+            ]),
+            ("Registering each booking", [
+                "Owners register each booking with the building's management at least 24 hours before the guests arrive, and check their guests' ID. Owners get separate renter fobs for guests, so they never hand out their own.",
+            ]),
+            ("House rules for guests", [
+                "Quiet hours are 10 PM to 8 AM. Guests may not bring outside visitors into the building. Smoking and vaping are not allowed for short term rentals, and rugs are required in rented homes to keep noise down for neighbors.",
+            ]),
+            ("Borough of Seaside Heights", [
+                "The Borough has its own registration and inspection rules for rentals. Check with the Borough before you list a home.",
+            ]),
+            ("Please note", [
+                "This page is a summary, not legal advice. The association's documents and its current rental policy control, and rules can change. Ask the sales team for the current policy before you buy.",
+            ]),
+        ],
+        "links": [("Questions and answers", "/faq/"), ("Ask the sales team", "/contact/")],
+    },
+    {
+        "slug": "beach-and-boardwalk",
+        "title": "Seaside Heights Beach and Boardwalk | Coastal Edge Guide",
+        "desc": "The Seaside Heights beach and boardwalk, one block from Coastal Edge: Casino Pier, Breakwater Beach, places to eat, and the bay side of town.",
+        "eyebrow": "Guide", "h1": "The Seaside Heights beach and boardwalk",
+        "intro": "The beach and the boardwalk are one block east of Coastal Edge. Here is what is there and what is close by.",
+        "img": "aerial-beach", "img_alt": "Aerial view over the beach and boardwalk toward Coastal Edge",
+        "sections": [
+            ("The beach", [
+                "The Seaside Heights beach runs the length of town, so the sand is a short walk from the lobby. In summer the Borough sells daily and season beach badges, and lifeguards are on duty.",
+            ]),
+            ("The boardwalk", [
+                "The boardwalk is lined with places to eat, arcades and shops. Casino Pier has rides over the ocean, and Breakwater Beach is the water park on the boardwalk.",
+                "Places to eat nearby include the Beachcomber Bar and Grill on the boardwalk, The Sawmill in Seaside Park, and Klee's Bar and Grill on the Boulevard.",
+            ]),
+            ("The bay side", [
+                "A few blocks west, Barnegat Bay is calmer water for boating, kayaking and crabbing, with boat rentals and the community center on the bay side of town.",
+            ]),
+        ],
+        "links": [("The neighborhood", "/neighborhood/"), ("Living in Seaside Heights", "/guides/living-in-seaside-heights/"), ("Gallery", "/gallery/")],
+    },
 ]
 
 NAV = [

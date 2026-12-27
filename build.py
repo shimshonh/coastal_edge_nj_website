@@ -110,6 +110,23 @@ for p in D.PLANS:
          f"{p['name']}: {p['beds_label']}, {p['sf']:,} sq ft | Coastal Edge Floor Plans",
          f"{p['name']} at Coastal Edge: {p['beds_label'].lower()}, {p['baths_label'].lower()}, {p['sf']:,} sq ft plus a {p['deck']} sq ft deck. {p['exposure_label']}. View the plan and download the PDF.",
          ld(crumbs(("Floor Plans", "/floor-plans/"), (p["name"], f"/floor-plans/{p['slug']}/")), fp), plan=p)
+for u in featured:
+    p = u["plan"]
+    home = {"@type": "Apartment", "name": f"Coastal Edge Residence {u['num']}", "numberOfRooms": p["beds"], "numberOfBedrooms": p["beds"],
+            "numberOfBathroomsTotal": p["baths"], "floorSize": {"@type": "QuantitativeValue", "value": p["sf"], "unitCode": "FTK"},
+            "floorLevel": str(u["floor"]), "address": ADDRESS, "containedInPlace": {"@id": S["domain"] + "/#building"},
+            "image": S["domain"] + large(f"plan-{p['n']}"), "url": f"{S['domain']}/residences/{u['num']}/"}
+    offer = {"@type": "Offer", "price": u["price"], "priceCurrency": "USD", "availability": "https://schema.org/InStock",
+             "url": f"{S['domain']}/residences/{u['num']}/", "itemOffered": home, "seller": {"@id": S["domain"] + "/#sales"}}
+    page(f"/residences/{u['num']}/", "unit.html",
+         f"Residence {u['num']}: {p['beds_short']} Condo, Seaside Heights NJ | Coastal Edge",
+         f"Residence {u['num']} at Coastal Edge, Seaside Heights NJ: {p['beds_label'].lower()}, {p['sf']:,} sq ft plus a {p['deck']} sq ft deck, floor {u['floor']}. Listed at {money(u['price'])}.",
+         ld(crumbs(("Availability", "/availability/"), (f"Residence {u['num']}", f"/residences/{u['num']}/")), offer), unit=u)
+for g in D.GUIDES:
+    page(f"/guides/{g['slug']}/", "guide.html", g["title"], g["desc"],
+         ld(crumbs((g["h1"], f"/guides/{g['slug']}/")), {"@type": "Article", "headline": g["h1"], "description": g["desc"],
+            "image": S["domain"] + large(g["img"]), "author": {"@id": S["domain"] + "/#sales"}, "publisher": {"@id": S["domain"] + "/#sales"},
+            "mainEntityOfPage": f"{S['domain']}/guides/{g['slug']}/"}), guide=g)
 page("/amenities/", "amenities.html", "Amenities | Indoor Pool, Rooftop Deck, Fitness | Coastal Edge",
      "Heated indoor pool and sauna, rooftop deck, fitness center, recreation room, pet wash and covered parking at Coastal Edge condos in Seaside Heights.",
      ld(crumbs(("Amenities", "/amenities/")), BUILDING))
@@ -138,7 +155,7 @@ if os.path.exists(DIST): shutil.rmtree(DIST)
 shutil.copytree(os.path.join(SRC, "static"), DIST)
 common = dict(site=S, nav=D.NAV, plans=D.PLANS, units=units, counts=counts, total=total, share=share, featured=featured, amenities=D.AMENITIES,
               amenity_list=D.AMENITY_LIST, finishes=D.FINISHES, nearby=D.NEARBY, drives=D.DRIVES, faq=D.FAQ,
-              gallery=D.GALLERY, gallery_by={g[0]: g for g in D.GALLERY}, year=datetime.date.today().year,
+              gallery=D.GALLERY, guides=D.GUIDES, unit_pages={u['num'] for u in featured}, gallery_by={g[0]: g for g in D.GALLERY}, year=datetime.date.today().year,
               client_data=Markup(json.dumps({"units": client_units, "plans": client_plans}, separators=(",", ":"))))
 for pg in PAGES:
     out = os.path.join(DIST, pg["path"].lstrip("/"))
@@ -167,7 +184,8 @@ facts = {
     "amenities": D.AMENITY_LIST, "finishes": D.FINISHES,
     "nearby": [f"{a} ({b})" for a, b in D.NEARBY], "drives": [f"{a}: {b}" for a, b in D.DRIVES],
     "faq": [{"q": q, "a": a} for q, a in D.FAQ],
-    "pages": {"availability": "/availability/", "floor_plans": "/floor-plans/", "amenities": "/amenities/", "gallery": "/gallery/",
+    "pages": {**{f"residence_{u['num']}": f"/residences/{u['num']}/" for u in featured},
+              **{g["slug"].replace("-", "_"): f"/guides/{g['slug']}/" for g in D.GUIDES}, "availability": "/availability/", "floor_plans": "/floor-plans/", "amenities": "/amenities/", "gallery": "/gallery/",
               "neighborhood": "/neighborhood/", "faq": "/faq/", "schedule_a_tour": "/contact/", "brochure": "/brochure/"},
 }
 os.makedirs(os.path.join(ROOT, "lib"), exist_ok=True)

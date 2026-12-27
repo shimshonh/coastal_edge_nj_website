@@ -108,6 +108,7 @@
       <a href="/gallery/">Gallery</a>
       <a href="/neighborhood/">Neighborhood</a>
       <a href="/faq/">Questions and answers</a>
+      {% for g in guides %}<a href="/guides/{{ g.slug }}/">{{ g.h1 }}</a>{% endfor %}
     </div>
     <div>
       <h3>Visit</h3>

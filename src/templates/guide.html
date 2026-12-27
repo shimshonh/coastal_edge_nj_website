@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="plain-hero">
+  <div class="wrap narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> Guides</nav>
+    <p class="eyebrow">{{ guide.eyebrow }}</p>
+    <h1>{{ guide.h1 }}</h1>
+    <p>{{ guide.intro }}</p>
+  </div>
+</section>
+<section class="section guide">
+  <div class="wrap narrow">
+    <figure class="guide-img">{{ pic(guide.img, guide.img_alt, '', '(min-width: 900px) 860px, 94vw', false) }}</figure>
+    {% for h, paras in guide.sections %}
+    <h2>{{ h }}</h2>
+    {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+    {% endfor %}
+    <div class="btn-row">
+      <a class="btn btn-ink" href="/contact/">Schedule a tour</a>
+      {% for label, href in guide.links %}<a class="btn btn-line" href="{{ href }}">{{ label }}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

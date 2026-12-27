@@ -40,7 +40,7 @@
       <div class="unit-row unit-head" aria-hidden="true"><span>Residence</span><span>Layout</span><span>Interior</span><span>Deck</span><span>Exposure</span><span>Status</span><span>Price</span><span></span></div>
       {% for u in units|sort(attribute='num') %}
       <div class="unit-row status-{{ u.status }}" data-beds="{{ u.plan.group }}" data-floor="{{ u.floor }}" data-status="{{ u.status }}" data-tag="{{ u.tag }}" data-row-unit="{{ u.num }}" id="unit-{{ u.num }}">
-        <span class="u-num"><strong>{{ u.num }}</strong>{{ m.flag(u) }}<small>Floor {{ u.floor }} <i>|</i> <a href="/floor-plans/{{ u.plan.slug }}/">{{ u.plan.name }}</a></small></span>
+        <span class="u-num"><strong>{% if u.num in unit_pages %}<a href="/residences/{{ u.num }}/">{{ u.num }}</a>{% else %}{{ u.num }}{% endif %}</strong>{{ m.flag(u) }}<small>Floor {{ u.floor }} <i>|</i> <a href="/floor-plans/{{ u.plan.slug }}/">{{ u.plan.name }}</a></small></span>
         <span class="u-lay">{{ u.plan.beds_label }}<small>{{ u.plan.baths_label }}</small></span>
         <span class="u-sf" data-l="Interior">{{ u.plan.sf|num }} sf</span>
         <span class="u-deck" data-l="Deck">{{ u.plan.deck }} sf</span>

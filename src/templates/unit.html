@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block content %}
+{% set plan = unit.plan %}
+<section class="plan-page">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/availability/">Availability</a> <span>/</span> Residence {{ unit.num }}</nav>
+    <div class="plan-layout">
+      <div class="plan-view" data-gallery>
+        <a class="plan-big" href="{{ large('plan-' ~ plan.n) }}" data-caption="Residence {{ unit.num }}, {{ plan.name }} floor plan">{{ pic('plan-' ~ plan.n, 'Floor plan for residence ' ~ unit.num ~ ': ' ~ plan.beds_label ~ ', ' ~ plan.sf ~ ' square feet', '', '(min-width: 900px) 60vw, 94vw', false) }}<span class="zoom">Tap to enlarge</span></a>
+        <div class="views">
+          {% for i in [1, 2, 3] %}
+          <a href="/img/plans/plan-{{ plan.n }}-3d-{{ i }}.webp" data-caption="{{ plan.name }} 3D view {{ i }}">{{ pic('plan-' ~ plan.n ~ '-3d-' ~ i, '3D view ' ~ i ~ ' of ' ~ plan.name, '', '30vw') }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <aside class="plan-side">
+        <p class="eyebrow">Floor {{ unit.floor }} <span>|</span> {{ plan.exposure_label }}</p>
+        <h1>Residence {{ unit.num }}</h1>
+        <p class="plan-line big">{{ plan.beds_label }} <span>|</span> {{ plan.baths_label }}</p>
+        {% if unit.price %}<p class="unit-price">Listed at <strong>{{ unit.price|money }}</strong></p>{% endif %}
+        <p>A {{ plan.beds_label|lower }} home on floor {{ unit.floor }}{{ ', the top floor' if unit.floor == 5 }}, {{ plan.exposure_label|lower }}. {{ plan.note }}</p>
+        <dl class="sf sf-lg">
+          <div><dt>Interior</dt><dd>{{ plan.sf|num }} sf</dd></div>
+          <div><dt>Deck</dt><dd>{{ plan.deck|num }} sf</dd></div>
+          <div><dt>Total</dt><dd>{{ plan.total|num }} sf</dd></div>
+        </dl>
+        <div class="btn-col">
+          <button class="btn btn-clay" type="button" data-inquire data-kind="tour" data-unit="{{ unit.num }}" data-plan="{{ plan.name }}">Tour residence {{ unit.num }}</button>
+          <button class="btn btn-line" type="button" data-inquire data-kind="plan" data-plan="{{ plan.name }}" data-download="/docs/coastal-edge-floor-plan-{{ plan.n }}.pdf">Download the plan PDF</button>
+        </div>
+        <h2 class="side-h">Included</h2>
+        <ul class="ticks">
+          <li>Private deck</li>
+          <li>Assigned covered parking, EV charging compatible</li>
+          {% for f in finishes[1:6] %}<li>{{ f }}</li>{% endfor %}
+          <li>10 year new home warranty</li>
+        </ul>
+        <p class="fineprint">Sizes are approximate. Price as listed on the MLS; ask the sales team for association fees and taxes.</p>
+      </aside>
+    </div>
+    <div class="section-head reveal"><div><p class="eyebrow">The building</p><h2>One block from the beach</h2></div></div>
+    <p class="unit-building">Residence {{ unit.num }} is at Coastal Edge, 401 Boulevard in Seaside Heights, New Jersey. The building has a heated indoor pool and sauna, a rooftop observation deck, a fitness center, a recreation room and an elevator. See <a href="/amenities/">amenities</a>, the <a href="/neighborhood/">neighborhood</a>, or <a href="/floor-plans/{{ plan.slug }}/">every home with {{ plan.name }}</a>.</p>
+    <div class="mosaic two reveal" data-gallery>
+      <a href="{{ large('kitchen') }}" data-caption="Kitchen in a finished Coastal Edge home">{{ pic('kitchen', 'Kitchen with waterfall island in a finished Coastal Edge home', '', '(min-width: 900px) 48vw, 92vw') }}</a>
+      <a href="{{ large('aerial-beach') }}" data-caption="The beach and boardwalk, one block from Coastal Edge">{{ pic('aerial-beach', 'The beach and boardwalk one block from Coastal Edge', '', '(min-width: 900px) 48vw, 92vw') }}</a>
+    </div>
+    <div class="plan-pager">
+      <a href="/availability/">All residences</a>
+      {% for o in featured if o.num != unit.num %}<a href="/residences/{{ o.num }}/">Residence {{ o.num }}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
