@@ -39,7 +39,7 @@ Then open http://127.0.0.1:8080. In this preview the forms answer "thank you" wi
 1. Import the repository in Vercel. No framework. The settings in `vercel.json` do the rest.
 2. Add these environment variables in Vercel:
    - `ANTHROPIC_API_KEY`: key for the AI assistant (console.anthropic.com).
-   - `RESEND_API_KEY`: key for sending lead emails (resend.com). Verify the coastaledgenj.com domain in Resend so mail can be sent from `leads@coastaledgenj.com`.
+   - `RESEND_API_KEY`: key for sending lead emails (resend.com). The coastaledgenj.com domain is verified in Resend (12/27/26, DNS at Namecheap), so mail goes out from `leads@coastaledgenj.com`.
    - Optional: `LEAD_TO` (default `info@coastaledgenj.com`, comma separated for more than one), `LEAD_FROM`, `CHAT_MODEL`.
 3. Add the domain coastaledgenj.com in Vercel and point the DNS records where Vercel says.
 
