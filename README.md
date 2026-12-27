@@ -49,9 +49,9 @@ Every form and the assistant go through the checks in `lib/lead.js`. No outside 
 
 - Dropped without an email: a hidden field only bots fill in, and anything not sent by the site's own script.
 - Sent back to the visitor to fix: no name, a made up or throwaway email address, an email domain that cannot receive mail (unless a real phone number was given).
-- Every other lead gets a spam score from 0 to 100. Each warning sign adds points (sent within 3 seconds, sent from outside the website, links, sales pitch wording, a name that is not a name, a fake phone, an email that does not work). When `ANTHROPIC_API_KEY` is set, Claude also reads the lead and gives its own score, and the higher of the two counts.
+- Every other lead gets a spam score from 0 to 100, shown in emails and the sheet as a lead quality index from 1 to 10 (10 minus the score's tens: under 20 = 9 or 10, 80 or more = 1 or 2). Each warning sign adds points (sent within 3 seconds, sent from outside the website, links, sales pitch wording, a name that is not a name, a fake phone, an email that does not work). When `ANTHROPIC_API_KEY` is set, Claude also reads the lead and gives its own score, and the higher of the two counts.
   - Under 20: emailed as normal. The score is at the bottom of the email.
-  - 20 to 79: emailed with `[Possible spam NN]` at the start of the subject. A mail filter on that subject keeps them out of the main inbox.
+  - 20 to 79: emailed with `[Check, quality N/10]` at the start of the subject. A mail filter on that subject keeps them out of the main inbox.
   - 80 or more: not emailed. Kept in the Vercel logs, and sent to `LEAD_SPAM_TO` if set.
   - Change the cut offs with `SPAM_FLAG` and `SPAM_HOLD`.
 - Thank-you email: with `AUTO_REPLY=on`, a lead scoring under 20 gets a thank-you from info@coastaledgenj.com asking if they prefer a call or email and the best time. On since 12/27/26 (domain verified in Resend).
