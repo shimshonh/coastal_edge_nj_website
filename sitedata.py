@@ -24,6 +24,8 @@ SITE = {
     "instagram": "https://www.instagram.com/coastaledgenj/",
     "tiktok": "https://www.tiktok.com/@coastaledgenj",
     "gtm_id": "GTM-W3TSTBMQ",
+    # Shimshon's own Google Analytics 4 property "Coastal Edge" (442408845). The GTM container above is not his.
+    "ga4_id": "G-77G42S7S5P",
     # Owner login for residents: Townsmen's pay online page, which links to their AppFolio owner login.
     "owner_portal": "https://townsmen.co/payonline/",
     "manager": "Townsmen Properties",
