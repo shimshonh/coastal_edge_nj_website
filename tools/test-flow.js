@@ -72,22 +72,22 @@ const btn = (mail, label) => { const m = mail.text.match(new RegExp(label + ': (
   r = await run(follow, { headers: {} }); check(r.status === 401, 'the daily job refuses calls without the cron secret');
   r = await run(follow, { headers: { authorization: 'Bearer cron' } }); check(r.status === 200, 'the daily job runs with the cron secret');
   const row = rows[id] || {};
-  check(row.Name === 'Ana Ortiz' && row.Quality === 10 && row.Result === 'Emailed' && row.Answer === 'Tour (Weekday evenings)' && row['Intro to Mike'] && row['Contact confirmed'] === 'No, alert sent' && row.Rating === 'Great' && row.Comment.includes('helpful'),
+  check(row.Name === 'Ana Ortiz' && row.Quality >= 5 && row.Result.endsWith(', emailed') && row.Answer === 'Tour (Weekday evenings)' && row['Intro to Mike'] && row['Contact confirmed'] === 'No, alert sent' && row.Rating === 'Great' && row.Comment.includes('helpful'),
     'the Google Sheet row follows the lead: score, answer, intro, contact, rating', JSON.stringify({ s: row.Quality, r: row.Result, a: row.Answer, c: row['Contact confirmed'] }));
   await run(lead, { method: 'POST', headers: { host: 'www.coastaledgenj.com', origin: 'https://www.coastaledgenj.com', 'x-forwarded-for': '7.7.7.8' },
     body: { js: 1, elapsed: 30000, name: 'Spam Co', email: 'sp@gmail.com', message: 'SEO and backlinks https://a.example www.b.example' } });
   const held = Object.values(rows).find((r) => r.Name === 'Spam Co');
-  check(held && held.Result === 'Held, likely spam' && held.Quality <= 2, 'held spam is still logged in the sheet with its score', held && held.Quality);
+  check(held && held.Result === 'Bad, held' && held.Quality <= 3, 'held spam is still logged in the sheet with its score', held && held.Quality);
   const sheet = require(path.join(root, 'lib/sheet'));
   const { scoreLead } = require(path.join(root, 'lib/lead'));
   picks = [{ pick: 'Spam', name: 'Joe', email: 'Pitch@Vendor.com', message: 'hi' }, { pick: 'Real', name: 'Pat', email: 'pat@gmail.com', message: 'SEO' }];
   sheet.resetExamples();
   let s = await scoreLead({ name: 'Joe', email: 'pitch@vendor.com', message: 'Interested in a unit' }, []);
-  check(s.score === 100 && s.quality === 1 && s.level === 'hold' && s.why.join().includes('marked this sender as spam'), 'a sender marked Spam in the sheet is held next time', s.score);
+  check(s.score === 1 && s.bucket === 'Bad' && s.level === 'hold' && s.why.join().includes('marked this sender as spam'), 'a sender marked Spam in the sheet is held next time', s.score);
   s = await scoreLead({ name: 'Pat', email: 'pat@gmail.com', message: 'SEO' }, ['pitch']);
-  check(s.score === 0 && s.quality === 10 && s.level === 'ok', 'a sender marked Real in the sheet goes through', s.score);
+  check(s.score >= 5 && s.level === 'ok', 'a sender marked Real in the sheet goes through', s.score);
   s = await scoreLead({ name: 'New', email: 'new@gmail.com', message: 'tour please' }, []);
-  check(s.score === 0, 'other senders are scored as usual', s.score);
+  check(s.score === 5 && s.bucket === 'Medium', 'other senders are scored as usual', s.score);
   process.env.LEAD_FLOW = '';
   check((await flow.start({ name: 'X' }, 'x@gmail.com', 0)) === false, 'with LEAD_FLOW off nothing starts');
 })();

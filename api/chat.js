@@ -95,7 +95,7 @@ module.exports = async function handler(req, res) {
             kind: 'chat', name: i.name, email: i.email, phone: i.phone, unit: i.unit, plan: i.plan,
             interest: i.request, time: i.preferred_time, prefer: i.contact_preference, message: i.notes, page: body.page,
           }, { flags: contentFlags({ name: i.name, message: i.notes }) });
-          if (result.ok) { leadSaved = true; leadId = result.id; leadClean = !result.flagged && !result.held; }
+          if (result.ok) { leadSaved = true; leadId = result.id; leadClean = !!result.q; }
         }
         results.push({ type: 'tool_result', tool_use_id: use.id, is_error: !result.ok,
           content: result.ok ? 'Saved. The sales team has the request.' : `Not saved: ${result.error} Ask the visitor to check their details, or to call ${facts.site.phone_display}.` });
