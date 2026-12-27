@@ -191,7 +191,7 @@ GALLERY = [
 # Keep them factual: nothing here may promise rental income, prices or rules that are not in the association documents.
 GUIDES = [
     {
-        "slug": "living-in-seaside-heights",
+        "slug": "living-in-seaside-heights", "nav": "Living in Seaside Heights",
         "title": "Living in Seaside Heights, NJ | A Guide from Coastal Edge",
         "desc": "What it is like to live in Seaside Heights, New Jersey: the beach and the bay, getting here, the seasons, and what owning at Coastal Edge includes.",
         "eyebrow": "Guide", "h1": "Living in Seaside Heights",
@@ -216,7 +216,7 @@ GUIDES = [
         "links": [("See available residences", "/availability/"), ("The neighborhood", "/neighborhood/"), ("Amenities", "/amenities/")],
     },
     {
-        "slug": "short-term-rentals",
+        "slug": "short-term-rentals", "nav": "Short term rentals",
         "title": "Short Term Rental Rules at Coastal Edge, Seaside Heights NJ",
         "desc": "A plain summary of the short term rental rules at Coastal Edge condos in Seaside Heights: minimum stay, guest age, registration and house rules.",
         "eyebrow": "Guide", "h1": "Short term rentals at Coastal Edge",
@@ -245,7 +245,7 @@ GUIDES = [
         "links": [("Questions and answers", "/faq/"), ("Ask the sales team", "/contact/")],
     },
     {
-        "slug": "beach-and-boardwalk",
+        "slug": "beach-and-boardwalk", "nav": "Beach and boardwalk",
         "title": "Seaside Heights Beach and Boardwalk | Coastal Edge Guide",
         "desc": "The Seaside Heights beach and boardwalk, one block from Coastal Edge: Casino Pier, Breakwater Beach, places to eat, and the bay side of town.",
         "eyebrow": "Guide", "h1": "The Seaside Heights beach and boardwalk",
