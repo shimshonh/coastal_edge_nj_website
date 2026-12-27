@@ -73,7 +73,7 @@ To turn it on, in Vercel: verify coastaledgenj.com in Resend, add Storage > Upst
 
 ## Google Sheet of every lead
 
-`lib/sheet.js` writes one row per lead (spam score, result, answer, intro to Mike, contact confirmed, rating) to the owner's sheet "Coastal Edge Website Leads" through the Apps Script in `tools/sheet-script.gs`. Off until `SHEET_WEBHOOK_URL` is set in Vercel (`SHEET_SECRET` is optional). Bots dropped by the trap field are not logged; held spam is.
+`lib/sheet.js` writes one row per lead (spam score, result, answer, intro to Mike, contact confirmed, rating) to the owner's sheet "Coastal Edge Website Leads" through the Apps Script in `tools/sheet-script.gs`. On since 12/27/26: `SHEET_WEBHOOK_URL` is set in Vercel (`SHEET_SECRET` is optional). Bots dropped by the trap field are not logged; held spam is.
 
 The sheet has a "Your pick" dropdown (Spam / Real / Not sure). Every 10 minutes at most, the spam check reads the rows marked Spam or Real: a sender marked Spam is held next time, a sender marked Real always goes through, and the latest 40 picks are shown to the AI scorer as examples. A second tab, "Chats", gets one row per chat conversation (start time, page, number of questions, whether they left contact details, the lead ID, and the full transcript). The assistant offers once, after the second question, to have the team follow up, and asks whether they prefer a call, text or email; that lands in the lead's "Prefers" column. After changing the Apps Script, use Deploy > Manage deployments > edit > New version so the same URL runs the new code.
 
