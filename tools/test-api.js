@@ -59,7 +59,7 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
 
   const last_ = () => mails[mails.length - 1].body;
   r = await call(lead, { ...human, kind: 'tour', name: 'Sam Rivera', email: 'Sam@Gmail.com', phone: '(732) 830-1234', date: '2026-11-20', unit: '207' }, '5.5.5.5');
-  check(r.status === 200 && r.body.ok && last_().subject.startsWith('[High 8/10] Tour request: Sam') && r.body.q === true && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Lead quality: 8 of 10, High'), 'a tour request with a date and phone is High and counts for Google Ads', last_().subject);
+  check(r.status === 200 && r.body.ok && last_().subject.startsWith('Lead quality 8/10: Tour request from Sam') && r.body.q === true && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Lead quality: 8 of 10, High'), 'a tour request with a date and phone is High and counts for Google Ads', last_().subject);
   check(!mails.some((m) => m.body.subject.startsWith('Thanks for your interest')), 'no thank-you email while AUTO_REPLY is off');
   process.env.AUTO_REPLY = 'on';
   r = await call(lead, { ...human, kind: 'tour', name: 'Ana Ortiz', email: 'ana@gmail.com' }, '5.5.5.11');
@@ -71,7 +71,7 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   r = await call(lead, { ...human, name: 'Ben Cole', email: 'ben@gmail.com', phone: '732-830-1234', unit: '502', message: 'Thinking of buying 502. Can I rent it out in the summer?' }, '5.5.5.13');
   check(mails.length === nr + 2 && mails[nr].body.subject.includes('Ben Cole') && last_().subject === 'Thanks for your interest in Coastal Edge', 'a buyer asking about renting it out is not treated as a rental ask', mails[nr].body.subject);
   r = await call(lead, { js: 1, elapsed: 400, name: 'Quick Quinn', email: 'quinn@aol.com' }, '5.5.5.11');
-  check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('[Low 4/10]') && r.body.q === false, 'a Low lead gets no thank-you and is not a Google Ads conversion');
+  check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('Lead quality 4/10:') && r.body.q === false, 'a Low lead gets no thank-you and is not a Google Ads conversion');
   process.env.AUTO_REPLY = '';
   // Claude scores 1 to 10 when ANTHROPIC_API_KEY is set. The rules can only lower its score.
   process.env.ANTHROPIC_API_KEY = 'test';
@@ -81,10 +81,10 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   check(r.body.ok && mails.length === nm && calls[calls.length - 1].model === 'claude-opus-5-5', 'a pitch the rules miss is held when Claude scores it 2');
   script = [{ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 's2', name: 'score', input: { score: 6, reason: 'buyer asking about a unit' } }] }];
   r = await call(lead, { ...human, name: 'Kim Park', email: 'kim@gmail.com', message: 'Is the top floor unit still for sale?' }, '5.5.5.12');
-  check(last_().subject.startsWith('[Medium 6/10] Website inquiry: Kim') && last_().text.includes('AI read: buyer asking'), 'Claude\'s score is used and shown with its bucket', last_().subject);
+  check(last_().subject.startsWith('Lead quality 6/10: Website inquiry from Kim') && last_().text.includes('AI read: buyer asking'), 'Claude\'s score is used and shown with its bucket', last_().subject);
   script = [];
   r = await call(lead, { ...human, name: 'Lee Fox', email: 'lee@gmail.com', message: 'Hello' }, '5.5.5.12');
-  check(r.body.ok && last_().subject.startsWith('[Low 4/10] Website inquiry: Lee'), 'if Claude does not answer, a score is guessed from the form');
+  check(r.body.ok && last_().subject.startsWith('Lead quality 4/10: Website inquiry from Lee'), 'if Claude does not answer, a score is guessed from the form');
   delete process.env.ANTHROPIC_API_KEY;
   let n = mails.length;
   r = await call(lead, { ...human, name: 'Bot', email: 'b@gmail.com', website: 'http://x.co' }, '5.5.5.6');
@@ -98,16 +98,16 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   const r4 = await call(lead, { ...human, name: 'Pat Doe', email: 'pat@nomail.test' }, '5.5.5.7');
   check(r.status === 400 && r3.status === 400 && r4.status === 400 && mails.length === n, 'throwaway and dead email addresses are sent back to fix', r.body.error + ' | ' + r3.body.error);
   r = await call(lead, { ...human, name: 'Pat Doe', email: 'pat@gmial-typo.co', phone: '732-830-1234' }, '5.5.5.8');
-  check(r.body.ok && mails.length === n + 1 && !last_().reply_to && last_().subject.includes('Website inquiry: Pat') && last_().text.includes('does not work'), 'bad email with a real phone still gets through, marked', last_().subject);
+  check(r.body.ok && mails.length === n + 1 && !last_().reply_to && last_().subject.includes('Website inquiry from Pat') && last_().text.includes('does not work'), 'bad email with a real phone still gets through, marked', last_().subject);
   r = await call(lead, { js: 1, elapsed: 400, name: 'Fast Fred', email: 'fred@aol.com' }, '5.5.5.9');
-  check(r.body.ok && last_().subject.startsWith('[Low') && last_().text.includes('within 3 seconds'), 'a form sent in under 3 seconds is marked');
+  check(r.body.ok && last_().subject.startsWith('Lead quality 4/10') && last_().text.includes('within 3 seconds'), 'a form sent in under 3 seconds is marked');
   n = mails.length;
   r = await call(lead, { ...human, name: 'Mark Agency', email: 'mark@gmail.com', message: 'We offer SEO and backlinks, see https://rank.example and www.more.example' }, '5.5.5.9');
   check(r.body.ok && mails.length === n && last_().subject.indexOf('Mark') < 0, 'a sales pitch with links is Bad and held, not emailed');
   r = await call(lead, { ...human, name: 'Mia Vendor', email: 'mia@gmail.com', message: 'We do digital marketing for builders, reply to learn more' }, '5.5.5.9');
   check(r.body.ok && mails.length === n && r.body.q === false, 'a sales pitch without links is also held', mails.length - n);
   r = await call(lead, { ...human, name: 'Al Ray', email: 'al@gmail.com', phone: '732-830-1234', unit: '405', message: 'Do you have affordable housing units?' }, '5.5.5.9');
-  check(r.body.ok && last_().subject.startsWith('[Low 4/10]') && last_().text.includes('affordable housing'), 'anything about affordable housing is Low', last_().subject);
+  check(r.body.ok && last_().subject.startsWith('Lead quality 4/10:') && last_().text.includes('affordable housing'), 'anything about affordable housing is Low', last_().subject);
   r = await call(lead, { ...human, name: 'Jo Lee', email: 'jo@gmail.com', phone: '111-111-1111', message: 'Is 405 still available? We would like to see it Saturday.', _headers: { origin: 'https://other.example' } }, '5.5.5.10');
   check(r.body.ok && last_().text.includes('not a real number') && last_().text.includes('outside the website'), 'fake phone numbers and posts from other sites are marked');
   n = mails.length;
