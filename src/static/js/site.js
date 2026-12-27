@@ -225,4 +225,18 @@
     $$('button', chips).forEach(function (b) { b.addEventListener('click', function () { send(b.textContent); }); });
     if (/[?&]chat=1/.test(location.search)) setOpen(true);
   }
+  /* home page video: load only when someone taps play */
+  $$('[data-video]').forEach(function (box) {
+    var btn = box.querySelector('.video-poster');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var v = document.createElement('video');
+      v.src = '/video/coastal-edge.mp4'; v.controls = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      box.innerHTML = ''; box.appendChild(v);
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      track('video_play', { video: 'coastal-edge' });
+      v.addEventListener('ended', function () { track('video_complete', { video: 'coastal-edge' }); });
+    });
+  });
 })();
