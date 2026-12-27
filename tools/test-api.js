@@ -105,4 +105,23 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   n = mails.length;
   for (let i = 0; i < 9; i++) r = await call(lead, { ...human, name: 'Flood Er', email: 'f@gmail.com' }, '9.9.9.9');
   check(r.status === 429 && mails.length === n + 8, 'the ninth form from one visitor in ten minutes is refused');
+
+  // Chat report rows and contact preference
+  delete process.env.ANTHROPIC_API_KEY;
+  process.env.SHEET_WEBHOOK_URL = 'https://sheet.test';
+  n = mails.length;
+  script = [
+    { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't9', name: 'save_lead', input: { name: 'Kim Park', phone: '732-830-5555', request: 'call back', contact_preference: 'text', preferred_time: 'after 6 pm' } }] },
+    { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Thanks Kim, we will text you after 6 pm.' }] },
+  ];
+  r = await call(chat, { ...human, page: '/faq/', session: 'abc123def456', n: 3, messages: [{ role: 'user', content: 'Text me, Kim 732-830-5555, after 6' }] }, '6.6.6.1');
+  const sheetPosts = mails.slice(n).filter((m) => m.url === 'https://sheet.test').map((m) => m.body).filter((b) => b.fields);
+  const leadRow = sheetPosts.find((b) => b.fields['Lead ID'] && b.fields.Name === 'Kim Park');
+  const chatRow = sheetPosts.find((b) => b.tab === 'Chats');
+  const mail = mails.slice(n).find((m) => m.url !== 'https://sheet.test');
+  check(leadRow && leadRow.fields.Prefers === 'text, after 6 pm' && mail && mail.body.text.includes('Prefers: text'), 'chat lead keeps how they want to be reached', leadRow && leadRow.fields.Prefers);
+  check(chatRow && chatRow.fields.Session === 'abc123def456' && chatRow.fields.Questions === 3 && chatRow.fields['Left contact'] === 'Yes' && chatRow.fields['Lead ID'] === leadRow.fields['Lead ID']
+    && chatRow.append.Transcript.includes('Visitor: Text me') && chatRow.append.Transcript.includes('Assistant: Thanks Kim') && chatRow.keep.includes('Started'), 'each chat is logged to the Chats tab with its transcript');
+  check(calls[calls.length - 1].system[0].text.includes('second question') && calls[calls.length - 1].tools[0].input_schema.properties.contact_preference, 'the assistant offers once to have the team follow up and asks call, text or email');
+  delete process.env.SHEET_WEBHOOK_URL;
 })();

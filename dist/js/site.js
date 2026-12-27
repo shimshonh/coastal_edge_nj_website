@@ -193,7 +193,9 @@
   var chat = $('[data-chat]');
   if (chat) {
     var panel = $('.chat-panel', chat), log = $('[data-chat-log]', chat), cform = $('[data-chat-form]', chat), chips = $('[data-chat-chips]', chat);
-    var history = [], busy = false, greeted = false;
+    var history = [], busy = false, greeted = false, asked = 0;
+    try { asked = Number(sessionStorage.getItem('ce_chat_n')) || 0; } catch (e) {}
+    var sid = (function () { try { var v = sessionStorage.getItem('ce_chat'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('ce_chat', v); } return v; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
     var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var rich = function (s) { // only site paths, the sales email and the sales phone become links
       return esc(s).replace(/(^|[\s(])(\/(?:availability|floor-plans|amenities|gallery|neighborhood|faq|contact|brochure)\/[a-z0-9\-\/]*)/g, '$1<a href="$2">$2</a>')
@@ -211,9 +213,9 @@
     d.addEventListener('click', function (e) { if (e.target.closest('[data-chat-open]')) { e.preventDefault(); setOpen(true); } });
     var send = function (text) {
       text = (text || '').trim(); if (!text || busy) return;
-      busy = true; chips.hidden = true; add('user', text); history.push({ role: 'user', content: text });
+      busy = true; asked++; try { sessionStorage.setItem('ce_chat_n', asked); } catch (e) {} chips.hidden = true; add('user', text); history.push({ role: 'user', content: text });
       var wait = add('assistant', 'Typing', 'typing');
-      fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), page: location.pathname, js: 1, elapsed: Date.now() - t0 }) })
+      fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), page: location.pathname, session: sid, n: asked, js: 1, elapsed: Date.now() - t0 }) })
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
         .then(function (j) { wait.remove(); add('assistant', j.reply); history.push({ role: 'assistant', content: j.reply }); if (j.lead_saved) { store('ce_lead', '1'); track('lead_submit', { lead_kind: 'chat' }); } })
         .catch(function () { wait.remove(); history.pop(); add('assistant', 'Sorry, I cannot answer right now. Please call ' + CE.phone + ' or use the form at /contact/ and the sales team will help you.'); })

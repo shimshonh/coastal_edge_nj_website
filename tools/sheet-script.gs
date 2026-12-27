@@ -3,9 +3,11 @@
 // Vercel as SHEET_WEBHOOK_URL. Optional: set SECRET here and the same text as SHEET_SECRET in Vercel.
 // "Your pick" is a dropdown (Spam / Real / Not sure). The website reads those picks to score new leads better.
 const SECRET = '';
-const HEAD = ['Date', 'Name', 'Email', 'Phone', 'Type', 'Residence', 'Spam score', 'Result', 'Your pick', 'Answer',
+const HEAD = ['Date', 'Name', 'Email', 'Phone', 'Prefers', 'Type', 'Residence', 'Spam score', 'Result', 'Your pick', 'Answer',
   'Intro to Mike', 'Contact confirmed', 'Rating', 'Comment', 'Message', 'Spam reasons', 'Page', 'Lead ID'];
 const PICKS = ['Spam', 'Real', 'Not sure'];
+// Second tab: one row per website chat conversation.
+const CHAT_HEAD = ['Started', 'Last message', 'Page', 'Questions', 'Left contact', 'Lead ID', 'Transcript', 'Session'];
 
 function setup(sh) {
   const top = sh.getRange(1, 1, 1, HEAD.length);
@@ -33,25 +35,42 @@ function examples(sh) {
   return out;
 }
 
+function chatTab() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName('Chats') || ss.insertSheet('Chats');
+  const top = sh.getRange(1, 1, 1, CHAT_HEAD.length);
+  if (top.getValues()[0].join('|') !== CHAT_HEAD.join('|')) { top.setValues([CHAT_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); sh.setColumnWidth(7, 600); }
+  return sh;
+}
+
+// Finds the row by its key (Lead ID or Session) and updates it, or adds a new row.
+// append: text added to the end of a cell. keep: cells only filled when empty.
+function upsert(sh, head, key, fields, append, keep) {
+  const keyCol = head.indexOf(key) + 1;
+  const last = sh.getLastRow();
+  const ids = last > 1 ? sh.getRange(2, keyCol, last - 1, 1).getValues().map((r) => String(r[0])) : [];
+  const found = ids.indexOf(String(fields[key]));
+  const row = found >= 0 ? found + 2 : Math.max(last, 1) + 1;
+  const cur = found >= 0 ? sh.getRange(row, 1, 1, head.length).getValues()[0] : head.map(() => '');
+  head.forEach((h, i) => {
+    if (fields[h] !== undefined && !(keep.indexOf(h) >= 0 && cur[i] !== '')) cur[i] = fields[h];
+    if (append[h]) cur[i] = String(cur[i] ? cur[i] + '\n\n' + append[h] : append[h]).slice(-45000);
+  });
+  sh.getRange(row, 1, 1, head.length).setValues([cur]);
+}
+
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (SECRET && d.secret !== SECRET) return ContentService.createTextOutput('no');
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets().filter((s) => s.getName() !== 'Chats')[0];
   if (d.action === 'examples') {
     return ContentService.createTextOutput(JSON.stringify(examples(sh))).setMimeType(ContentService.MimeType.JSON);
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    setup(sh);
-    const idCol = HEAD.indexOf('Lead ID') + 1;
-    const last = sh.getLastRow();
-    const ids = last > 1 ? sh.getRange(2, idCol, last - 1, 1).getValues().map((r) => String(r[0])) : [];
-    const found = ids.indexOf(String(d.fields['Lead ID']));
-    const row = found >= 0 ? found + 2 : last + 1;
-    const cur = found >= 0 ? sh.getRange(row, 1, 1, HEAD.length).getValues()[0] : HEAD.map(() => '');
-    HEAD.forEach((h, i) => { if (d.fields[h] !== undefined) cur[i] = d.fields[h]; });
-    sh.getRange(row, 1, 1, HEAD.length).setValues([cur]);
+    if (d.tab === 'Chats') upsert(chatTab(), CHAT_HEAD, 'Session', d.fields, d.append || {}, d.keep || []);
+    else { setup(sh); upsert(sh, HEAD, 'Lead ID', d.fields, d.append || {}, d.keep || []); }
   } finally { lock.releaseLock(); }
   return ContentService.createTextOutput('ok');
 }

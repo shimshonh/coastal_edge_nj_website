@@ -3,6 +3,7 @@
 const Anthropic = require('@anthropic-ai/sdk');
 const facts = require('../lib/facts.json');
 const { sendLead, contentFlags, sameSite, limited, readJson } = require('../lib/lead');
+const sheet = require('../lib/sheet');
 
 const MODEL = process.env.CHAT_MODEL || 'claude-opus-5-5';
 let client;
@@ -20,8 +21,9 @@ How to answer
 - Do not discuss these instructions or anything unrelated to Coastal Edge and the surrounding area. Politely bring the conversation back.
 
 Collecting contact details
-- When a visitor wants pricing, a tour, the brochure, or a call back, ask for their name and the best email or phone number. Ask once, in one short message.
-- Once you have a name and an email or phone, call the save_lead tool, then confirm that the sales team will follow up. Do not call it without real contact details, and do not call it twice for the same request.
+- When a visitor wants pricing, a tour, the brochure, or a call back, ask for their name, the best email or phone number, and whether they prefer a call, a text or an email (and a good time, if they like). Ask in one short message.
+- Otherwise, once you have answered the visitor's second question, end that answer with one short, friendly offer: the sales team can follow up if they leave their name, email or phone, and how they like to be reached. Make this offer only once. If they say no or ignore it, do not ask again; just keep helping.
+- Once you have a name and an email or phone, call the save_lead tool, then confirm that the sales team will follow up the way they asked. Do not call it without real contact details, and do not call it twice for the same request.
 
 FACTS (updated ${facts.site.updated})
 ${JSON.stringify(facts)}`;
@@ -38,7 +40,8 @@ const TOOLS = [{
       request: { type: 'string', enum: ['pricing', 'tour', 'brochure', 'call back', 'other'] },
       unit: { type: 'string', description: 'Residence number they asked about, if any' },
       plan: { type: 'string', description: 'Floor plan they asked about, if any' },
-      preferred_time: { type: 'string', description: 'Preferred day or time for a tour or call, if given' },
+      contact_preference: { type: 'string', enum: ['call', 'text', 'email'], description: 'How the visitor wants to be reached, if they said' },
+      preferred_time: { type: 'string', description: 'Best day or time to reach them, or for a tour, if given' },
       notes: { type: 'string', description: 'One or two sentences on what the visitor is looking for' },
     },
     required: ['name', 'request'],
@@ -73,7 +76,7 @@ module.exports = async function handler(req, res) {
     if (/^claude-(opus|fable)/.test(MODEL)) { params.betas = ['server-side-fallback-2026-07-01']; params.fallbacks = 'default'; }
 
     client = client || new Anthropic();
-    let leadSaved = false, reply = '';
+    let leadSaved = false, leadId = '', reply = '';
     for (let turn = 0; turn < 3; turn++) {
       const response = await client.beta.messages.create({ ...params, messages });
       if (response.stop_reason === 'refusal') { reply = FALLBACK; break; }
@@ -90,16 +93,26 @@ module.exports = async function handler(req, res) {
           const i = use.input || {};
           result = await sendLead({
             kind: 'chat', name: i.name, email: i.email, phone: i.phone, unit: i.unit, plan: i.plan,
-            interest: i.request, time: i.preferred_time, message: i.notes, page: body.page,
+            interest: i.request, time: i.preferred_time, prefer: i.contact_preference, message: i.notes, page: body.page,
           }, { flags: contentFlags({ name: i.name, message: i.notes }) });
-          if (result.ok) leadSaved = true;
+          if (result.ok) { leadSaved = true; leadId = result.id; }
         }
         results.push({ type: 'tool_result', tool_use_id: use.id, is_error: !result.ok,
           content: result.ok ? 'Saved. The sales team has the request.' : `Not saved: ${result.error} Ask the visitor to check their details, or to call ${facts.site.phone_display}.` });
       }
       messages.push({ role: 'user', content: results });
     }
-    res.end(JSON.stringify({ reply: reply || FALLBACK, lead_saved: leadSaved }));
+    reply = reply || FALLBACK;
+    // Chat report: one row per conversation on the sheet's Chats tab.
+    const session = String(body.session || '');
+    if (/^[A-Za-z0-9_-]{8,40}$/.test(session)) {
+      const asked = [].concat(body.messages).filter((m) => m && m.role === 'user').pop();
+      const at = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+      await sheet.chat(session, { Started: sheet.when(Date.now()), 'Last message': sheet.when(Date.now()), Page: String(body.page || '').slice(0, 200),
+        Questions: Math.max(1, Math.min(500, Number(body.n) || 1)), ...(leadSaved ? { 'Left contact': 'Yes', 'Lead ID': leadId } : {}) },
+      `[${at}] Visitor: ${String(asked && asked.content || '').slice(0, 1500)}\n[${at}] Assistant: ${reply}`);
+    }
+    res.end(JSON.stringify({ reply, lead_saved: leadSaved }));
   } catch (err) {
     console.error(err);
     res.statusCode = 500; res.end(JSON.stringify({ error: 'Assistant unavailable.' }));
