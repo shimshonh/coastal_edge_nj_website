@@ -54,7 +54,7 @@ Every form and the assistant go through the checks in `lib/lead.js`. No outside 
   - 20 to 79: emailed with `[Possible spam NN]` at the start of the subject. A mail filter on that subject keeps them out of the main inbox.
   - 80 or more: not emailed. Kept in the Vercel logs, and sent to `LEAD_SPAM_TO` if set.
   - Change the cut offs with `SPAM_FLAG` and `SPAM_HOLD`.
-- Thank-you email: with `AUTO_REPLY=on`, a lead scoring under 20 gets a thank-you from info@coastaledgenj.com asking if they prefer a call or email and the best time. Turn it on only after the domain is verified in Resend.
+- Thank-you email: with `AUTO_REPLY=on`, a lead scoring under 20 gets a thank-you from info@coastaledgenj.com asking if they prefer a call or email and the best time. On since 12/27/26 (domain verified in Resend).
 - Each visitor is limited to 8 forms and 30 assistant questions per 10 minutes. The assistant only answers requests that come from the chat box on this website.
 
 The sales phone number is set once, in `sitedata.py` (`phone_display` and `phone_tel`). It shows in the footer, on the contact page, in the phone menu and in the FAQ, and the assistant gives it when asked.
