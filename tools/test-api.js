@@ -64,6 +64,12 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   process.env.AUTO_REPLY = 'on';
   r = await call(lead, { ...human, kind: 'tour', name: 'Ana Ortiz', email: 'ana@gmail.com' }, '5.5.5.11');
   check(last_().subject.startsWith('Thanks for your interest') && last_().to[0] === 'ana@gmail.com' && last_().from.includes('info@coastaledgenj.com') && last_().text.startsWith('Hi Ana,'), 'with AUTO_REPLY on, a clean lead gets a thank-you from info@', last_().from);
+  let nr = mails.length;
+  r = await call(lead, { ...human, name: 'Rae Moss', email: 'rae@gmail.com', message: 'Hi, I am looking to rent a 2 bedroom, I have a Section 8 voucher' }, '5.5.5.13');
+  check(r.body.ok && r.body.q === false && mails.length === nr + 1 && last_().subject === 'Thanks for reaching out to Coastal Edge' && last_().to[0] === 'rae@gmail.com' && last_().text.includes("don't have any homes for rent"), 'a rental ask is held and gets only the polite "not for rent" reply', last_().subject);
+  nr = mails.length;
+  r = await call(lead, { ...human, name: 'Ben Cole', email: 'ben@gmail.com', phone: '732-830-1234', unit: '502', message: 'Thinking of buying 502. Can I rent it out in the summer?' }, '5.5.5.13');
+  check(mails.length === nr + 2 && mails[nr].body.subject.includes('Ben Cole') && last_().subject === 'Thanks for your interest in Coastal Edge', 'a buyer asking about renting it out is not treated as a rental ask', mails[nr].body.subject);
   r = await call(lead, { js: 1, elapsed: 400, name: 'Quick Quinn', email: 'quinn@aol.com' }, '5.5.5.11');
   check(!last_().subject.startsWith('Thanks') && last_().subject.startsWith('[Low 4/10]') && r.body.q === false, 'a Low lead gets no thank-you and is not a Google Ads conversion');
   process.env.AUTO_REPLY = '';
