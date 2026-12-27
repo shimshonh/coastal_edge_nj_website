@@ -5,7 +5,10 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function track(event, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event }, data || {})); } catch (e) {} }
+  function track(event, data) {
+    try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event }, data || {})); } catch (e) {}
+    try { if (window.gtag) window.gtag('event', event, data || {}); } catch (e) {} // straight to our own GA4 property
+  }
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function num(n) { return Number(n).toLocaleString('en-US'); }
   var t0 = Date.now(); // forms report how long the page was open, which helps sort people from bots
