@@ -100,7 +100,7 @@
       <a href="/availability/">Availability</a>
       <a href="/floor-plans/">Floor plans</a>
       <a href="/brochure/">Brochure</a>
-      <a href="{{ site.tour_3d }}" data-tour>3D tour</a>
+      {% if site.tour_3d %}<a href="{{ site.tour_3d }}" data-tour>3D tour</a>{% endif %}
     </div>
     <div>
       <h3>The building</h3>
@@ -162,12 +162,12 @@
   </form>
 </dialog>
 
-<dialog class="modal modal-wide" id="tour-modal" aria-label="3D tour">
+{% if site.tour_3d %}<dialog class="modal modal-wide" id="tour-modal" aria-label="3D tour">
   <div class="modal-card tour-card">
     <button class="modal-x" type="button" data-close aria-label="Close">&times;</button>
     <div class="tour-frame" data-tour-frame></div>
   </div>
-</dialog>
+</dialog>{% endif %}
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo">
   <button class="modal-x" type="button" data-close aria-label="Close">&times;</button>

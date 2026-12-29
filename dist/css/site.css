@@ -488,3 +488,9 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .guide p { max-width: 68ch; }
 .guide-img img { width: 100%; height: auto; border-radius: 4px; }
 .guide .btn-row { margin-top: 34px; flex-wrap: wrap; }
+
+/* home: one photo in the intro */
+.intro-photo img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: 0 24px 50px -28px rgba(20, 35, 45, .45); }
+
+/* home: only the brochure card while the 3D tour is hidden */
+.duo.duo-one { grid-template-columns: 1fr; max-width: 760px; }

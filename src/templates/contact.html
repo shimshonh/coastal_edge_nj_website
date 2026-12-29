@@ -26,7 +26,7 @@
         <div><dt>Email</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div>
         <div><dt>Visit</dt><dd>{{ site.street }}<br>{{ site.city }}, {{ site.state }} {{ site.zip }}<br><a href="{{ site.maps_url }}" target="_blank" rel="noopener">Get directions</a></dd></div>
       </dl>
-      <a class="arrow-link" href="{{ site.tour_3d }}" data-tour>Or take the 3D tour now</a>
+      {% if site.tour_3d %}<a class="arrow-link" href="{{ site.tour_3d }}" data-tour>Or take the 3D tour now</a>{% endif %}
     </aside>
   </div>
 </section>

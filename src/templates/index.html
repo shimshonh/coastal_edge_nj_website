@@ -37,12 +37,11 @@
       <p>Come down for the summer or stay all year. The pool is indoors and heated, parking is covered, and the beach and boardwalk are a short walk from the lobby.</p>
       <div class="btn-row">
         <a class="btn btn-ink" href="/floor-plans/">Explore floor plans</a>
-        <a class="arrow-link" href="{{ site.tour_3d }}" data-tour>Take the 3D tour</a>
+        {% if site.tour_3d %}<a class="arrow-link" href="{{ site.tour_3d }}" data-tour>Take the 3D tour</a>{% endif %}
       </div>
     </div>
-    <div class="split-media collage reveal">
-      {{ pic('kitchen', 'Kitchen with a waterfall island at Coastal Edge', 'c-main', '(min-width: 900px) 45vw, 92vw') }}
-      {{ pic('pendant', 'Pendant light above the kitchen island', 'c-small', '(min-width: 900px) 20vw, 40vw') }}
+    <div class="split-media intro-photo reveal">
+      {{ pic('living-1', 'Living room with sliding doors to the deck in a finished residence (virtually staged)', '', '(min-width: 900px) 48vw, 92vw') }}
     </div>
   </div>
 </section>
@@ -167,7 +166,8 @@
 </section>
 
 <section class="section">
-  <div class="wrap duo">
+  <div class="wrap duo{{ ' duo-one' if not site.tour_3d }}">
+    {% if site.tour_3d %}
     <article class="duo-card reveal">
       <div class="duo-media">{{ pic('living-2', 'Living room and kitchen in a finished residence (virtually staged)', '', '(min-width: 900px) 45vw, 92vw') }}<span class="tag">Virtually staged</span></div>
       <div class="duo-body">
@@ -177,6 +177,7 @@
         <a class="btn btn-ink" href="{{ site.tour_3d }}" data-tour>Start the 3D tour</a>
       </div>
     </article>
+    {% endif %}
     <article class="duo-card reveal">
       <div class="duo-media brochure-media">{{ pic('brochure-cover', 'Cover of the Coastal Edge brochure', '', '(min-width: 900px) 45vw, 92vw') }}</div>
       <div class="duo-body">
