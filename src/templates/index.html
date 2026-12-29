@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="split-media intro-photo reveal">
-      {{ pic('living-1', 'Living room with sliding doors to the deck in a finished residence (virtually staged)', '', '(min-width: 900px) 48vw, 92vw') }}
+      {{ pic('real-living', 'Staged living room and kitchen in a finished residence at Coastal Edge', '', '(min-width: 900px) 48vw, 92vw') }}
     </div>
   </div>
 </section>
@@ -158,7 +158,7 @@
       <a class="arrow-link" href="/gallery/">Open the gallery</a>
     </div>
     <div class="mosaic reveal" data-gallery>
-      {% for name, alt, cat, tag in [gallery_by['hero-corner'], gallery_by['living-2'], gallery_by['lobby'], gallery_by['living-1'], gallery_by['aerial-town']] %}
+      {% for name, alt, cat, tag in [gallery_by['hero-corner'], gallery_by['real-living'], gallery_by['lobby'], gallery_by['real-bedroom'], gallery_by['aerial-town']] %}
       <a href="{{ large(name) }}" class="m{{ loop.index }}" data-caption="{{ alt }}{% if tag %} ({{ tag }}){% endif %}">{{ pic(name, alt, '', '(min-width: 900px) 40vw, 92vw') }}{% if tag %}<span class="tag">{{ tag }}</span>{% endif %}</a>
       {% endfor %}
     </div>
@@ -169,7 +169,7 @@
   <div class="wrap duo{{ ' duo-one' if not site.tour_3d }}">
     {% if site.tour_3d %}
     <article class="duo-card reveal">
-      <div class="duo-media">{{ pic('living-2', 'Living room and kitchen in a finished residence (virtually staged)', '', '(min-width: 900px) 45vw, 92vw') }}<span class="tag">Virtually staged</span></div>
+      <div class="duo-media">{{ pic('real-living-2', 'Staged living room and kitchen in a finished residence', '', '(min-width: 900px) 45vw, 92vw') }}</div>
       <div class="duo-body">
         <p class="eyebrow">3D tour</p>
         <h3>Walk through from your couch</h3>
