@@ -61,6 +61,12 @@ const check = (ok, label, extra) => console.log((ok ? 'PASS ' : 'FAIL ') + label
   r = await call(lead, { ...human, kind: 'tour', name: 'Sam Rivera', email: 'Sam@Gmail.com', phone: '(732) 830-1234', date: '2026-11-20', unit: '207' }, '5.5.5.5');
   check(r.status === 200 && r.body.ok && last_().subject.startsWith('Lead quality 8/10: Tour request from Sam') && r.body.q === 'high' && last_().reply_to === 'sam@gmail.com' && last_().text.includes('Lead quality: 8 of 10, High'), 'a tour request with a date and phone is High and counts for Google Ads', last_().subject);
   check(!mails.some((m) => m.body.subject.startsWith('Thanks for your interest')), 'no thank-you email while AUTO_REPLY is off');
+  const t9 = Date.now();
+  r = await call(lead, { ...human, kind: 'tour', name: 'Vi Source', email: 'vi@gmail.com', phone: '(732) 830-1299', date: '2026-11-20', unit: '405',
+    visit: { first: t9 - 864e5 * 3, visits: 2, src: { ref: 'https://www.google.com/', at: t9 - 864e5 * 3 }, last: { gclid: 'abc', utm_term: 'seaside condos', at: t9 - 400000 },
+      start: t9 - 400000, now: t9, pages: [['/', t9 - 400000], ['/residences/405/', t9 - 300000], ['/contact/', t9 - 60000]] } }, '5.5.5.14');
+  check(last_().text.includes('Source: Google Ads (searched "seaside condos")') && last_().text.includes('Time on site: 6 min 40 sec this visit, visit 2') && last_().text.includes('Pages viewed: Home (1 min 40 sec) > Residence 405 (4 min) > Contact'),
+    'lead emails show the source, time on site and pages viewed', last_().text.split('\n').filter((l) => /Source|Time on|Pages/.test(l)).join(' | '));
   process.env.AUTO_REPLY = 'on';
   r = await call(lead, { ...human, kind: 'tour', name: 'Ana Ortiz', email: 'ana@gmail.com' }, '5.5.5.11');
   check(last_().subject.startsWith('Thanks for your interest') && last_().to[0] === 'ana@gmail.com' && last_().from.includes('info@coastaledgenj.com') && last_().text.startsWith('Hi Ana,'), 'with AUTO_REPLY on, a clean lead gets a thank-you from info@', last_().from);

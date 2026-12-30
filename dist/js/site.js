@@ -15,6 +15,27 @@
   function num(n) { return Number(n).toLocaleString('en-US'); }
   var t0 = Date.now(); // forms report how long the page was open, which helps sort people from bots
 
+  /* visit: where this visitor came from and what they looked at. Sent only with a lead, for the sales team. */
+  var visit = (function () {
+    var now = Date.now(), v = {}, ss = {};
+    try { v = JSON.parse(localStorage.getItem('ce_visit') || '{}') || {}; } catch (e) {}
+    try { ss = JSON.parse(sessionStorage.getItem('ce_sess') || '{}') || {}; } catch (e) {}
+    var q = new URLSearchParams(location.search);
+    var ref = d.referrer && d.referrer.indexOf(location.host) < 0 ? d.referrer.slice(0, 200) : '';
+    var src = { ref: ref, land: location.pathname, at: now };
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'].forEach(function (k) { var x = q.get(k); if (x) src[k] = x.slice(0, 100); });
+    if (!v.first || now - v.first > 90 * 864e5) v = { first: now, visits: 0, src: src };
+    if (!ss.start) { ss = { start: now, pages: [] }; v.visits = (v.visits || 0) + 1; v.last = src; }
+    else if (ref || src.utm_source || src.gclid) v.last = src;
+    ss.pages.push([location.pathname, now]); if (ss.pages.length > 40) ss.pages = ss.pages.slice(-40);
+    function save() { try { localStorage.setItem('ce_visit', JSON.stringify(v)); sessionStorage.setItem('ce_sess', JSON.stringify(ss)); } catch (e) {} }
+    save();
+    return {
+      note: function (label) { ss.pages.push([label, Date.now()]); if (ss.pages.length > 40) ss.pages = ss.pages.slice(-40); save(); },
+      data: function () { return { first: v.first, visits: v.visits, src: v.src, last: v.last, start: ss.start, now: Date.now(), pages: ss.pages }; }
+    };
+  })();
+
   /* header */
   var header = $('[data-header]');
   function onScroll() { if (header) header.classList.toggle('solid', window.scrollY > 40); d.body.classList.toggle('scrolled', window.scrollY > 380); }
@@ -108,7 +129,7 @@
       if (!ok) { err.textContent = 'Please add your name and a valid email.'; err.hidden = false; return; }
       err.hidden = true;
       var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
-      data.url = location.href; data.referrer = d.referrer || ''; data.js = 1; data.elapsed = Date.now() - t0;
+      data.url = location.href; data.referrer = d.referrer || ''; data.js = 1; data.elapsed = Date.now() - t0; data.visit = visit.data();
       var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending';
       fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error('bad'); e.say = r.status === 400 && j.error; throw e; } return j; }); })
@@ -191,7 +212,7 @@
     if (u.status === 'A') { b.dataset.unit = u.num; b.dataset.kind = u.price ? 'tour' : 'pricing'; b.textContent = u.price ? 'Tour this home' : 'Request pricing'; }
     else { delete b.dataset.unit; b.dataset.kind = 'pricing'; b.textContent = 'Ask about similar homes'; }
     $('[data-u-planlink]', um).href = '/floor-plans/' + p.slug + '/';
-    openDialog(um); track('unit_view', { unit: u.num });
+    openDialog(um); track('unit_view', { unit: u.num }); visit.note('Residence ' + u.num + ' (details)');
   });
 
   /* chat assistant */
@@ -220,7 +241,7 @@
       text = (text || '').trim(); if (!text || busy) return;
       busy = true; asked++; try { sessionStorage.setItem('ce_chat_n', asked); } catch (e) {} chips.hidden = true; add('user', text); history.push({ role: 'user', content: text });
       var wait = add('assistant', 'Typing', 'typing');
-      fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), page: location.pathname, session: sid, n: asked, js: 1, elapsed: Date.now() - t0 }) })
+      fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-12), page: location.pathname, session: sid, n: asked, visit: visit.data(), js: 1, elapsed: Date.now() - t0 }) })
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
         .then(function (j) { wait.remove(); add('assistant', j.reply); history.push({ role: 'assistant', content: j.reply }); if (j.lead_saved) { store('ce_lead', '1'); track('lead_submit', { lead_kind: 'chat' }); qualified('chat', j.q); } })
         .catch(function () { wait.remove(); history.pop(); add('assistant', 'Sorry, I cannot answer right now. Please call ' + CE.phone + ' or use the form at /contact/ and the sales team will help you.'); })

@@ -4,7 +4,8 @@
 // "Your pick" is a dropdown (Spam / Real / Not sure). The website reads those picks to score new leads better.
 const SECRET = '';
 const HEAD = ['Date', 'Name', 'Email', 'Phone', 'Prefers', 'Type', 'Residence', 'Quality', 'Result', 'Your pick', 'Answer',
-  'Intro to Mike', 'Contact confirmed', 'Rating', 'Comment', 'Message', 'Quality notes', 'Page', 'Lead ID'];
+  'Intro to Mike', 'Contact confirmed', 'Rating', 'Comment', 'Message', 'Quality notes', 'Page', 'Lead ID',
+  'Source', 'Time on site', 'Pages viewed'];
 const PICKS = ['Spam', 'Real', 'Not sure'];
 // Second tab: one row per website chat conversation.
 const CHAT_HEAD = ['Started', 'Last message', 'Page', 'Questions', 'Left contact', 'Lead ID', 'Transcript', 'Session'];

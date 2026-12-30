@@ -93,7 +93,7 @@ module.exports = async function handler(req, res) {
           const i = use.input || {};
           result = await sendLead({
             kind: 'chat', name: i.name, email: i.email, phone: i.phone, unit: i.unit, plan: i.plan,
-            interest: i.request, time: i.preferred_time, prefer: i.contact_preference, message: i.notes, page: body.page,
+            interest: i.request, time: i.preferred_time, prefer: i.contact_preference, message: i.notes, page: body.page, visit: body.visit,
           }, { flags: contentFlags({ name: i.name, message: i.notes }) });
           if (result.ok) { leadSaved = true; leadId = result.id; leadClean = !!result.q; leadTier = result.tier || ''; }
         }
