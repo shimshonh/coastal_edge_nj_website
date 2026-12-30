@@ -31,14 +31,17 @@
       var miss = i.type === 'checkbox' ? !i.checked : !String(i.value).trim() || (i.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value.trim()));
       i.classList.toggle('bad', miss); if (miss) bad.push(i);
     });
+    var how = $('.id-check'), noHow = !$$('[name=id_method]:checked').length;
+    how.classList.toggle('bad', noHow); if (noHow) bad.push(how);
     if (!(parseInt(form.adults_21.value, 10) || 0) && !(parseInt(form.adults_18.value, 10) || 0)) { form.adults_21.classList.add('bad'); bad.push(form.adults_21); }
     if (bad.length) {
-      err.textContent = !form.id_checked.checked && bad.length === 1 ? 'Please confirm that a photo ID was checked for every adult.' : 'Please fill in the highlighted items.';
+      err.textContent = noHow && bad.length === 1 ? 'Please check how the IDs were checked.' : !form.id_checked.checked && bad.length === 1 ? 'Please confirm that a photo ID was checked for every adult.' : 'Please fill in the highlighted items.';
       err.hidden = false; bad[0].scrollIntoView({ block: 'center' }); return;
     }
     err.hidden = true;
     var data = {};
-    new FormData(form).forEach(function (v, k) { if (k !== 'agreement') data[k] = v; });
+    new FormData(form).forEach(function (v, k) { if (k !== 'agreement' && k !== 'id_method') data[k] = v; });
+    data.id_method = $$('[name=id_method]:checked').map(function (i) { return i.value; });
     data.js = 1; data.elapsed = Date.now() - t0;
     var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending';
     readFile($('[data-file]'))
@@ -60,6 +63,7 @@
     ['checkin', 'checkout', 'booker_name', 'booker_age', 'vehicles', 'parking', 'notes', 'agreement'].forEach(function (n) { form[n].value = ''; });
     form.adults_21.value = 1; form.adults_18.value = 0; form.minors.value = 0;
     ['id_checked', 'rules_sent', 'no_pets', 'guardian'].forEach(function (n) { form[n].checked = false; });
+    $$('[name=id_method]').forEach(function (i) { i.checked = false; });
     guardian();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;
   });

@@ -514,3 +514,6 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .id-apps { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; font-size: .95rem; line-height: 1.5; }
 .id-apps p { margin: 0 0 8px; } .id-apps p:last-child { margin: 0; }
 @media (max-width: 640px) { .guest-form .counts { flex-direction: row !important; gap: 8px !important; } .guest-form .counts .field span { font-size: .66rem; letter-spacing: .04em; } }
+.id-check { border: 0; padding: 0; margin: 0 0 14px; }
+.id-check legend { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; padding: 0; }
+.id-check.bad legend { color: #b3261e; }

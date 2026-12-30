@@ -15,12 +15,13 @@ const ok = (c, label, extra) => console.log((c ? 'PASS ' : 'FAIL ') + label + (e
 const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arrival: '16:00', booker_name: 'Dana Lee', booker_age: '40',
   adults_21: '2', adults_18: '0', minors: '0', parking: 'P12', vehicles: 'Gray Honda, NJ ABC123',
-  id_checked: 'on', rules_sent: 'on', no_pets: 'on', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
+  id_checked: 'on', id_method: ['Checked photo IDs myself', 'Airbnb verified the booker'], rules_sent: 'on', no_pets: 'on', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
 
 (async () => {
   let r = await call(good());
   ok(r.status === 200 && r.body.ok && /^G306-/.test(r.body.ref) && r.body.review.length === 0, 'clean registration files', r.body.ref);
   ok(mails.length === 2 && mails[0].body.to.join() === 'general@townsmen.co' && /^Guest registration Unit 306/.test(mails[0].body.subject), 'emails only management, then owner copy', mails[0].body.to + ' | ' + mails[0].body.subject);
+  ok(/Checked photo IDs myself, Airbnb verified the booker/.test(mails[0].body.text), 'ID methods listed in email');
   ok(!/Sam|names/.test(mails[0].body.text) && /2 age 21\+/.test(mails[0].body.text), 'head counts only, no guest names');
   ok(mails[1].body.to[0] === 'pat@example.com' && /door code/.test(mails[1].body.text), 'owner copy has door code note');
 
@@ -32,6 +33,8 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
 
   r = await call({ ...good(), id_checked: '' });
   ok(r.status === 400 && /photo ID/.test(r.body.error), 'ID confirmation required');
+  r = await call({ ...good(), id_method: [] });
+  ok(r.status === 400 && /how the IDs/.test(r.body.error), 'ID method required');
   r = await call({ ...good(), adults_21: '0', adults_18: '0' });
   ok(r.status === 400, 'adult count required');
   r = await call({ ...good(), unit: '999' });

@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/belleza-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=c5d7c92c">
+<link rel="stylesheet" href="/css/site.css?v=25595a61">
 
 </head>
 <body class="inner">
@@ -111,9 +111,14 @@
         <h2>Your confirmation</h2>
         <div class="id-apps">
           <p><b>Checking IDs is up to you.</b> Look at each adult's photo ID yourself, or use an ID check app that does it for you. Guest IDs stay with you or the app. They never come to us.</p>
-          <p><b>Optional for now:</b> apps like <a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow">Autohost</a>, <a href="https://truvi.com/" target="_blank" rel="noopener nofollow">Truvi</a> or <a href="https://chekin.com/" target="_blank" rel="noopener nofollow">Chekin</a> send your guests a link to scan their ID and a selfie, and check the age for you, from about $1 to $13 per booking. If problems come up, the Board may require an app later.</p>
+          <p><b>Optional for now:</b> apps like <a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow">Autohost</a>, <a href="https://truvi.com/" target="_blank" rel="noopener nofollow">Truvi</a> or <a href="https://chekin.com/" target="_blank" rel="noopener nofollow">Chekin</a> send your guests a link to scan their ID and a selfie, and check the age for you, for a few dollars per booking. If problems come up, the Board may require an app later.</p>
         </div>
-        <label class="field"><span>How were IDs checked?</span><select name="id_method"><option>I looked at each photo ID (in person or by video)</option><option>ID check app (Autohost, Truvi, Chekin or similar)</option><option>Airbnb or Vrbo plus my own ID check</option><option>My rental agency checked them</option></select></label>
+        <fieldset class="id-check"><legend>How were IDs checked? (check all that apply)</legend>
+          <label class="check-line"><input type="checkbox" name="id_method" value="Checked photo IDs myself"> I checked each adult's photo ID myself (in person or by video)</label>
+          <label class="check-line"><input type="checkbox" name="id_method" value="Airbnb verified the booker"> Booked on Airbnb (Airbnb verified the person who booked)</label>
+          <label class="check-line"><input type="checkbox" name="id_method" value="ID check app"> Used an ID check app (Autohost, Truvi, Chekin or other)</label>
+          <label class="check-line"><input type="checkbox" name="id_method" value="Rental agency checked"> My rental agency checked them</label>
+        </fieldset>
         <label class="check-line"><input type="checkbox" name="id_checked" required> A government photo ID was checked for every adult staying, and the ages above match.</label>
         <label class="check-line"><input type="checkbox" name="rules_sent"> The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</label>
         <label class="check-line"><input type="checkbox" name="no_pets"> No pets will stay.</label>
