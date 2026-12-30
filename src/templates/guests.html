@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% set hide_cta = true %}
+{% block content %}
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. It goes to {{ site.manager }} and the Board, and you get a copy as your record. Send the guests their door code only after it is filed.</p></div></section>
+<section class="section tight">
+  <div class="wrap guest-wrap">
+    <form class="form-card guest-form" data-guest-form novalidate>
+      <div data-form-body>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <h2>The stay</h2>
+        <div class="field-row">
+          <label class="field"><span>Unit</span><select name="unit" required><option value="">Pick one</option>{% for u in units if u.num >= 200 %}<option>{{ u.num }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Booked through</span><select name="platform"><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>Check in</span><input name="checkin" type="date" required></label>
+          <label class="field"><span>Arriving about</span><select name="arrival">{% for h in range(8, 23) %}<option value="{{ '%02d' % h }}:00"{% if h == 16 %} selected{% endif %}>{{ (h - 1) % 12 + 1 }}:00 {{ 'AM' if h < 12 else 'PM' }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Check out</span><input name="checkout" type="date" required></label>
+        </div>
+
+        <h2>Guests</h2>
+        <div class="field-row">
+          <label class="field"><span>Person who booked</span><input name="booker_name" type="text" required></label>
+          <label class="field field-sm"><span>Age</span><input name="booker_age" type="number" min="18" max="110" inputmode="numeric" required></label>
+          <label class="field"><span>Their phone (optional)</span><input name="booker_phone" type="tel" inputmode="tel"></label>
+        </div>
+        <p class="field-note">List every adult (18 and over) who will stay, including the person who booked.</p>
+        <div data-adults></div>
+        <button class="btn btn-line btn-small" type="button" data-add-adult>Add another adult</button>
+        <div class="field-row guest-gap">
+          <label class="field field-sm"><span>Children under 18</span><input name="minors" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+          <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> A parent or legal guardian is staying with every guest under 21.</label>
+        </div>
+
+        <h2>Cars and parking</h2>
+        <div class="field-row">
+          <label class="field"><span>Vehicles (make, color, plate)</span><input name="vehicles" type="text" placeholder="Gray Honda Pilot, NJ ABC123"></label>
+          <label class="field field-md"><span>Assigned parking space</span><input name="parking" type="text"></label>
+        </div>
+
+        <h2>Rental agreement</h2>
+        <label class="field"><span>Attach the signed agreement (PDF or photo, optional, under 3 MB)</span><input name="agreement" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic" data-file></label>
+
+        <h2>Your confirmation</h2>
+        <label class="field"><span>How were IDs checked?</span><select name="id_method"><option>Looked at each photo ID in person or by video</option><option>ID check app (Autohost, Truvi, Chekin or similar)</option><option>Rental agency checked them</option></select></label>
+        <label class="check-line"><input type="checkbox" name="id_checked" required> A government photo ID was checked for every adult listed, and the ages above match.</label>
+        <label class="check-line"><input type="checkbox" name="rules_sent"> The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</label>
+        <label class="check-line"><input type="checkbox" name="no_pets"> No pets will stay.</label>
+
+        <h2>About you</h2>
+        <div class="field-row">
+          <label class="field"><span>Owner name</span><input name="owner_name" type="text" autocomplete="name" required></label>
+          <label class="field"><span>Owner email</span><input name="owner_email" type="email" autocomplete="email" required></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>Owner phone</span><input name="owner_phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label class="field"><span>Manager or agency, if any</span><input name="manager" type="text"></label>
+        </div>
+        <label class="field"><span>Anything else? (optional)</span><textarea name="notes" rows="2"></textarea></label>
+
+        <p class="form-error" data-error hidden></p>
+        <button class="btn btn-clay btn-block" type="submit" data-submit>File registration</button>
+        <p class="fineprint">This form does not collect ID images. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: {{ site.manager }}, {{ site.manager_phone }}.</p>
+      </div>
+      <div class="form-done" data-form-done hidden>
+        <div class="check" aria-hidden="true"></div>
+        <h2>Registration filed</h2>
+        <p>Reference <b data-ref></b>. A copy is on its way to your email.</p>
+        <div class="form-error" data-review hidden></div>
+        <p>You can now send the guests their door code.</p>
+        <button class="btn btn-line btn-block" type="button" data-again>File another stay</button>
+      </div>
+    </form>
+  </div>
+</section>
+<template id="adult-row"><div class="field-row adult-row"><label class="field"><span>Adult name</span><input data-a-name type="text"></label><label class="field field-sm"><span>Age</span><input data-a-age type="number" min="1" max="110" inputmode="numeric"></label><button class="adult-x" type="button" aria-label="Remove" data-remove>&times;</button></div></template>
+<script src="/js/guests.js" defer></script>
+{% endblock %}
