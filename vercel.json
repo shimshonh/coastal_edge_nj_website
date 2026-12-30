@@ -158,17 +158,17 @@
       "permanent": true
     },
     {
-      "source": "/category/:path*",
+      "source": "/category/:path*/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/tag/:path*",
+      "source": "/tag/:path*/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/author/:path*",
+      "source": "/author/:path*/",
       "destination": "/",
       "permanent": true
     },
