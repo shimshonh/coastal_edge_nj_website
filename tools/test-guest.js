@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..');
 const mails = [];
 global.fetch = async (url, o) => { mails.push({ url, body: JSON.parse(o.body) }); return { ok: true, text: async () => '' }; };
 process.env.RESEND_API_KEY = 'test';
-process.env.GUEST_TO = 'board@example.org, manager@example.org';
+
 const api = require(path.join(root, 'api/guest.js'));
 const { check, etMoment } = require(path.join(root, 'lib/guest.js'));
 const call = (body) => new Promise((resolve) => {
@@ -14,25 +14,26 @@ const call = (body) => new Promise((resolve) => {
 const ok = (c, label, extra) => console.log((c ? 'PASS ' : 'FAIL ') + label + (extra ? '  ' + extra : ''));
 const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arrival: '16:00', booker_name: 'Dana Lee', booker_age: '40',
-  adults: [{ name: 'Dana Lee', age: '40' }, { name: 'Sam Lee', age: '42' }], minors: '0', parking: 'P12', vehicles: 'Gray Honda, NJ ABC123',
+  adults_21: '2', adults_18: '0', minors: '0', parking: 'P12', vehicles: 'Gray Honda, NJ ABC123',
   id_checked: 'on', rules_sent: 'on', no_pets: 'on', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
 
 (async () => {
   let r = await call(good());
   ok(r.status === 200 && r.body.ok && /^G306-/.test(r.body.ref) && r.body.review.length === 0, 'clean registration files', r.body.ref);
-  ok(mails.length === 2 && mails[0].body.to.length === 2 && /^Guest registration Unit 306/.test(mails[0].body.subject), 'emails board/manager and owner', mails[0].body.subject);
+  ok(mails.length === 2 && mails[0].body.to.join() === 'general@townsmen.co' && /^Guest registration Unit 306/.test(mails[0].body.subject), 'emails only management, then owner copy', mails[0].body.to + ' | ' + mails[0].body.subject);
+  ok(!/Sam|names/.test(mails[0].body.text) && /2 age 21\+/.test(mails[0].body.text), 'head counts only, no guest names');
   ok(mails[1].body.to[0] === 'pat@example.com' && /door code/.test(mails[1].body.text), 'owner copy has door code note');
 
   mails.length = 0;
-  r = await call({ ...good(), checkin: day(0), checkout: day(1), booker_age: '22', adults: [{ name: 'Kid', age: '19' }], minors: '1' });
+  r = await call({ ...good(), checkin: day(0), checkout: day(1), booker_age: '22', adults_21: '0', adults_18: '1', minors: '1' });
   const rv = (r.body.review || []).join(' | ');
   ok(r.status === 200 && /hours before arrival|after the guests arrived/.test(rv) && /minimum is 3/.test(rv) && /25 or older/.test(rv) && /No guest 21/.test(rv) && /under 21/.test(rv), 'rule problems flagged', rv);
   ok(/^NEEDS REVIEW/.test(mails[0].body.subject), 'subject says needs review');
 
   r = await call({ ...good(), id_checked: '' });
   ok(r.status === 400 && /photo ID/.test(r.body.error), 'ID confirmation required');
-  r = await call({ ...good(), adults: [] });
-  ok(r.status === 400, 'adults required');
+  r = await call({ ...good(), adults_21: '0', adults_18: '0' });
+  ok(r.status === 400, 'adult count required');
   r = await call({ ...good(), unit: '999' });
   ok(r.status === 400, 'unit must be real');
   r = await call({ ...good(), checkout: day(4) });

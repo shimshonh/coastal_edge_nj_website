@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/belleza-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=a36b644e">
+<link rel="stylesheet" href="/css/site.css?v=c5d7c92c">
 
 </head>
 <body class="inner">
@@ -68,7 +68,7 @@
 </div>
 
 <main id="main">
-<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. It goes to Townsmen Properties and the Board, and you get a copy as your record. Send the guests their door code only after it is filed.</p></div></section>
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. It goes only to Townsmen Properties, and you get a copy as your record. Send the guests their door code only after it is filed.</p></div></section>
 <section class="section tight">
   <div class="wrap guest-wrap">
     <form class="form-card guest-form" data-guest-form novalidate>
@@ -89,16 +89,15 @@
         <h2>Guests</h2>
         <div class="field-row">
           <label class="field"><span>Person who booked</span><input name="booker_name" type="text" required></label>
-          <label class="field field-sm"><span>Age</span><input name="booker_age" type="number" min="18" max="110" inputmode="numeric" required></label>
-          <label class="field"><span>Their phone (optional)</span><input name="booker_phone" type="tel" inputmode="tel"></label>
+          <label class="field field-sm"><span>Their age</span><input name="booker_age" type="number" min="18" max="110" inputmode="numeric" required></label>
         </div>
-        <p class="field-note">List every adult (18 and over) who will stay, including the person who booked.</p>
-        <div data-adults></div>
-        <button class="btn btn-line btn-small" type="button" data-add-adult>Add another adult</button>
-        <div class="field-row guest-gap">
-          <label class="field field-sm"><span>Children under 18</span><input name="minors" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
-          <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> A parent or legal guardian is staying with every guest under 21.</label>
+        <p class="field-note">How many people are staying in total, including the person who booked? No other names needed.</p>
+        <div class="field-row counts">
+          <label class="field"><span>Age 21 and over</span><input name="adults_21" type="number" min="0" max="30" value="1" inputmode="numeric" required></label>
+          <label class="field"><span>Age 18 to 20</span><input name="adults_18" type="number" min="0" max="30" value="0" inputmode="numeric"></label>
+          <label class="field"><span>Under 18</span><input name="minors" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
         </div>
+        <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> A parent or legal guardian is staying with every guest under 21.</label>
 
         <h2>Cars and parking</h2>
         <div class="field-row">
@@ -110,8 +109,12 @@
         <label class="field"><span>Attach the signed agreement (PDF or photo, optional, under 3 MB)</span><input name="agreement" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic" data-file></label>
 
         <h2>Your confirmation</h2>
-        <label class="field"><span>How were IDs checked?</span><select name="id_method"><option>Looked at each photo ID in person or by video</option><option>ID check app (Autohost, Truvi, Chekin or similar)</option><option>Rental agency checked them</option></select></label>
-        <label class="check-line"><input type="checkbox" name="id_checked" required> A government photo ID was checked for every adult listed, and the ages above match.</label>
+        <div class="id-apps">
+          <p><b>Checking IDs is up to you.</b> Look at each adult's photo ID yourself, or use an ID check app that does it for you. Guest IDs stay with you or the app. They never come to us.</p>
+          <p><b>Optional for now:</b> apps like <a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow">Autohost</a>, <a href="https://truvi.com/" target="_blank" rel="noopener nofollow">Truvi</a> or <a href="https://chekin.com/" target="_blank" rel="noopener nofollow">Chekin</a> send your guests a link to scan their ID and a selfie, and check the age for you, from about $1 to $13 per booking. If problems come up, the Board may require an app later.</p>
+        </div>
+        <label class="field"><span>How were IDs checked?</span><select name="id_method"><option>I looked at each photo ID (in person or by video)</option><option>ID check app (Autohost, Truvi, Chekin or similar)</option><option>Airbnb or Vrbo plus my own ID check</option><option>My rental agency checked them</option></select></label>
+        <label class="check-line"><input type="checkbox" name="id_checked" required> A government photo ID was checked for every adult staying, and the ages above match.</label>
         <label class="check-line"><input type="checkbox" name="rules_sent"> The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</label>
         <label class="check-line"><input type="checkbox" name="no_pets"> No pets will stay.</label>
 
@@ -128,7 +131,7 @@
 
         <p class="form-error" data-error hidden></p>
         <button class="btn btn-clay btn-block" type="submit" data-submit>File registration</button>
-        <p class="fineprint">This form does not collect ID images. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: Townsmen Properties, 732-988-0048.</p>
+        <p class="fineprint">Privacy: this form asks for no ID images and no guest names other than the person who booked. It goes only to Townsmen Properties and is not stored on this website. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: Townsmen Properties, 732-988-0048.</p>
       </div>
       <div class="form-done" data-form-done hidden>
         <div class="check" aria-hidden="true"></div>
@@ -141,7 +144,6 @@
     </form>
   </div>
 </section>
-<template id="adult-row"><div class="field-row adult-row"><label class="field"><span>Adult name</span><input data-a-name type="text"></label><label class="field field-sm"><span>Age</span><input data-a-age type="number" min="1" max="110" inputmode="numeric"></label><button class="adult-x" type="button" aria-label="Remove" data-remove>&times;</button></div></template>
 <script src="/js/guests.js" defer></script>
 </main>
 

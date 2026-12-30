@@ -511,3 +511,6 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .check-line input.bad { outline: 2px solid #b3261e; outline-offset: 2px; }
 .field select.bad { border-color: #b3261e; }
 @media (max-width: 640px) { .adult-row { flex-direction: row !important; gap: 8px !important; } .field-md { flex: 1 1 auto; } .guest-form .field-row > .field-sm { flex: 1 1 auto; } .adult-row > .field-sm { flex: 0 0 74px !important; } .adult-row > .field:first-child { flex: 1 1 auto; } .guest-gap { flex-direction: column; align-items: stretch; } }
+.id-apps { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; font-size: .95rem; line-height: 1.5; }
+.id-apps p { margin: 0 0 8px; } .id-apps p:last-child { margin: 0; }
+@media (max-width: 640px) { .guest-form .counts { flex-direction: row !important; gap: 8px !important; } .guest-form .counts .field span { font-size: .66rem; letter-spacing: .04em; } }
