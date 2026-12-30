@@ -193,3 +193,13 @@ facts = {
 os.makedirs(os.path.join(ROOT, "lib"), exist_ok=True)
 json.dump(facts, open(os.path.join(ROOT, "lib", "facts.json"), "w"), indent=1)
 print(f"Built {len(PAGES)} pages. Available {counts['A']}, under contract {counts['U']}, sold {counts['S']}.")
+
+# Keep vercel.json in step with the unit pages: any /residences/N/ without a page
+# (a unit that sold or left MLS) and the bare /residences/ go to Availability
+# instead of a 404 that Google reports.
+vpath = os.path.join(ROOT, "vercel.json")
+vc = json.load(open(vpath))
+live = "|".join(str(u["num"]) for u in featured) or "0"
+rule = {"source": f"/residences/:n((?!(?:{live})\\b)\\d+)/", "destination": "/availability/", "permanent": False}
+vc["redirects"] = [r for r in vc["redirects"] if not r["source"].startswith("/residences/:n")] + [rule]
+open(vpath, "w").write(json.dumps(vc, indent=2) + "\n")
