@@ -146,7 +146,7 @@ page("/contact/", "contact.html", "Schedule a Tour | Contact Coastal Edge, Seasi
 page("/brochure/", "brochure.html", "Download the Brochure | Coastal Edge Condos",
      "Get the Coastal Edge brochure with floor plans, amenities and the neighborhood. Tell us where to send it and download it right away.",
      ld(crumbs(("Brochure", "/brochure/"))))
-page("/owners/", "owners.html", "Owner Portal | Coastal Edge, Seaside Heights NJ",
+page("/owners/", "owners.html", "Owners | Coastal Edge, Seaside Heights NJ",
      "Coastal Edge owners: sign in to pay association dues, send a maintenance request or contact building management.", None, noindex=True)
 page("/owners/guest-registration/", "guests.html", "Guest Registration | Coastal Edge Owners",
      "Coastal Edge owners who rent: register short term rental guests at least 24 hours before arrival.", None, noindex=True)
