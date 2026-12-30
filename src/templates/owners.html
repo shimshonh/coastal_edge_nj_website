@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set hide_cta = true %}
 {% block content %}
-<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owner portal</p><h1>Welcome home</h1><p>Coastal Edge is managed by {{ site.manager }}. Sign in to your owner account to pay association dues, send a maintenance request and see building notices.</p></div></section>
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners</p><h1>Welcome home</h1><p>Coastal Edge is managed by {{ site.manager }}. Sign in to your owner account to pay association dues, send a maintenance request and see building notices.</p></div></section>
 <section class="section tight">
   <div class="wrap contact-grid">
     <div class="form-card portal-card">
@@ -15,6 +15,7 @@
       <ul class="portal-links">
         <li><a href="{{ site.owner_portal }}" target="_blank" rel="noopener nofollow"><strong>Pay association dues</strong><span>Sign in and choose Pay online</span></a></li>
         <li><a href="{{ site.owner_portal }}" target="_blank" rel="noopener nofollow"><strong>Maintenance request</strong><span>Sign in and choose Maintenance</span></a></li>
+        <li><a href="/owners/guest-registration/"><strong>Register rental guests</strong><span>For every short term stay, 24 hours ahead</span></a></li>
         <li><a href="tel:{{ site.manager_tel }}"><strong>Call management</strong><span>{{ site.manager }}, {{ site.manager_phone }}</span></a></li>
         <li><a href="mailto:{{ site.manager_email }}"><strong>Email management</strong><span>{{ site.manager_email }}</span></a></li>
       </ul>
