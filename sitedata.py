@@ -34,6 +34,10 @@ SITE = {
     "manager_phone": "732-988-0048",
     "manager_tel": "+17329880048",
     "manager_email": "general@townsmen.co",
+    # Guest registration (/owners/guest-registration/). Names are off (Dec 31 2026): the form asks only ages.
+    # True adds a name box per guest; names then go by email to management only and are never stored.
+    "guest_names": False,
+    "guest_id_fee": "$1.50",
     "updated": "December 27, 2026",
 }
 
@@ -233,7 +237,7 @@ GUIDES = [
                 "The association's board may ask an owner for proof of insurance and a bond.",
             ]),
             ("Registering each booking", [
-                "Owners register each booking with the building's management at least 24 hours before the guests arrive, and check their guests' ID. Owners get separate renter fobs for guests, so they never hand out their own.",
+                "Owners register each booking on the building's guest form at least 24 hours before the guests arrive, and the person who booked confirms their ID through an outside ID check. Owners get separate renter fobs for guests, so they never hand out their own.",
             ]),
             ("House rules for guests", [
                 "Quiet hours are 10 PM to 8 AM. Guests may not bring outside visitors into the building. Smoking and vaping are not allowed for short term rentals, and rugs are required in rented homes to keep noise down for neighbors.",

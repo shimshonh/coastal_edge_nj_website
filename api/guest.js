@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     if (body.website || !body.js) return res.end(JSON.stringify({ ok: true, ref: 'G0' }));
     const out = await register(body);
     res.statusCode = out.ok ? 200 : out.status || 500;
-    res.end(JSON.stringify(out.ok ? { ok: true, ref: out.ref, review: out.review } : { ok: false, error: out.error }));
+    res.end(JSON.stringify(out.ok ? { ok: true, ref: out.ref, review: out.review, idLink: out.idLink } : { ok: false, error: out.error, field: out.field }));
   } catch (err) {
     console.error(err);
     res.statusCode = 500; res.end(JSON.stringify({ ok: false, error: 'Server error. Please try again.' }));

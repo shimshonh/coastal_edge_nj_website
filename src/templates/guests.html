@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 {% set hide_cta = true %}
 {% block content %}
-<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. It goes only to {{ site.manager }}, and you get a copy as your record. Send the guests their door code only after it is filed.</p></div></section>
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. Late filings are still taken but marked late. Send the guests their door code only after you get the approval email.</p></div></section>
 <section class="section tight">
   <div class="wrap guest-wrap">
     <form class="form-card guest-form" data-guest-form novalidate>
       <div data-form-body>
         <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
+        <p class="form-key">Everything is required unless it says <em class="opt">Optional</em>.</p>
         <h2>The stay</h2>
         <div class="field-row">
           <label class="field"><span>Unit</span><select name="unit" required><option value="">Pick one</option>{% for u in units if u.num >= 200 %}<option>{{ u.num }}</option>{% endfor %}</select></label>
-          <label class="field"><span>Booked through</span><select name="platform"><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
+          <label class="field"><span>Booked through <em class="opt">Optional</em></span><select name="platform"><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
         </div>
         <div class="field-row">
           <label class="field"><span>Check in</span><input name="checkin" type="date" required></label>
@@ -20,41 +21,31 @@
         </div>
 
         <h2>Guests</h2>
-        <div class="field-row">
-          <label class="field"><span>Person who booked</span><input name="booker_name" type="text" required></label>
-          <label class="field field-sm"><span>Their age</span><input name="booker_age" type="number" min="18" max="110" inputmode="numeric" required></label>
-        </div>
-        <p class="field-note">How many people are staying in total, including the person who booked? No other names needed.</p>
-        <div class="field-row counts">
-          <label class="field"><span>Age 21 and over</span><input name="adults_21" type="number" min="0" max="30" value="1" inputmode="numeric" required></label>
-          <label class="field"><span>Age 18 to 20</span><input name="adults_18" type="number" min="0" max="30" value="0" inputmode="numeric"></label>
-          <label class="field"><span>Under 18</span><input name="minors" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
-        </div>
-        <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> A parent or legal guardian is staying with every guest under 21.</label>
+        <p class="field-note">List everyone staying, including children. Start with the person who booked.{% if not site.guest_names %} Ages only, no names.{% endif %}</p>
+        <div class="guest-list" data-guests data-names="{{ 1 if site.guest_names else 0 }}"></div>
+        <button class="btn btn-line btn-small add-guest" type="button" data-add-guest>+ Add a guest</button>
+        <p class="field-note guest-sum" data-sum></p>
+        <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> <span>Everyone under 21 is staying with a parent or legal guardian.</span></label>
 
         <h2>Cars and parking</h2>
         <div class="field-row">
-          <label class="field"><span>Vehicles (make, color, plate)</span><input name="vehicles" type="text" placeholder="Gray Honda Pilot, NJ ABC123"></label>
-          <label class="field field-md"><span>Assigned parking space</span><input name="parking" type="text"></label>
+          <label class="field"><span>Vehicles (make, color, plate) <em class="opt">Optional</em></span><input name="vehicles" type="text" placeholder="Gray Honda Pilot, NJ ABC123"></label>
+          <label class="field field-md"><span>Parking space <em class="opt">Optional</em></span><input name="parking" type="text"></label>
         </div>
 
         <h2>Rental agreement</h2>
-        <label class="field"><span>Attach the signed agreement (PDF or photo, optional, under 3 MB)</span><input name="agreement" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic" data-file></label>
+        <label class="field"><span>Attach the signed agreement (PDF or photo, under 3 MB) <em class="opt">Optional</em></span><input name="agreement" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic" data-file></label>
+
+        <h2>ID check</h2>
+        <div class="id-apps">
+          <p><b>How it works:</b> after you file, you get a link to send the person who booked. They take a photo of their driver's license or passport and a quick selfie. It takes about two minutes and is done by Stripe, an outside company, not by you or the building.</p>
+          <p><b>The stay is approved</b> once the ID check is done and shows they are 25 or older. If it is not done by check in time, the registration is not approved. The check costs {{ site.guest_id_fee }} per stay, billed to the unit owner.</p>
+          <p>The building gets only the result and a reference number. ID images are deleted after the check.</p>
+        </div>
 
         <h2>Your confirmation</h2>
-        <div class="id-apps">
-          <p><b>Checking IDs is up to you.</b> Look at each adult's photo ID yourself, or use an ID check app that does it for you. Guest IDs stay with you or the app. They never come to us.</p>
-          <p><b>Optional for now:</b> apps like <a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow">Autohost</a>, <a href="https://truvi.com/" target="_blank" rel="noopener nofollow">Truvi</a> or <a href="https://chekin.com/" target="_blank" rel="noopener nofollow">Chekin</a> send your guests a link to scan their ID and a selfie, and check the age for you, for a few dollars per booking. If problems come up, the Board may require an app later.</p>
-        </div>
-        <fieldset class="id-check"><legend>How were IDs checked? (check all that apply)</legend>
-          <label class="check-line"><input type="checkbox" name="id_method" value="Checked photo IDs myself"> I checked each adult's photo ID myself (in person or by video)</label>
-          <label class="check-line"><input type="checkbox" name="id_method" value="Airbnb verified the booker"> Booked on Airbnb (Airbnb verified the person who booked)</label>
-          <label class="check-line"><input type="checkbox" name="id_method" value="ID check app"> Used an ID check app (Autohost, Truvi, Chekin or other)</label>
-          <label class="check-line"><input type="checkbox" name="id_method" value="Rental agency checked"> My rental agency checked them</label>
-        </fieldset>
-        <label class="check-line"><input type="checkbox" name="id_checked" required> A government photo ID was checked for every adult staying, and the ages above match.</label>
-        <label class="check-line"><input type="checkbox" name="rules_sent"> The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</label>
-        <label class="check-line"><input type="checkbox" name="no_pets"> No pets will stay.</label>
+        <label class="check-line"><input type="checkbox" name="rules_sent" required> <span>The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</span></label>
+        <label class="check-line"><input type="checkbox" name="no_pets" required> <span>No pets will stay.</span></label>
 
         <h2>About you</h2>
         <div class="field-row">
@@ -62,21 +53,26 @@
           <label class="field"><span>Owner email</span><input name="owner_email" type="email" autocomplete="email" required></label>
         </div>
         <div class="field-row">
-          <label class="field"><span>Owner phone</span><input name="owner_phone" type="tel" autocomplete="tel" inputmode="tel"></label>
-          <label class="field"><span>Manager or agency, if any</span><input name="manager" type="text"></label>
+          <label class="field"><span>Owner phone <em class="opt">Optional</em></span><input name="owner_phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label class="field"><span>Manager or agency <em class="opt">Optional</em></span><input name="manager" type="text"></label>
         </div>
-        <label class="field"><span>Anything else? (optional)</span><textarea name="notes" rows="2"></textarea></label>
+        <label class="field"><span>Anything else? <em class="opt">Optional</em></span><textarea name="notes" rows="2"></textarea></label>
 
         <p class="form-error" data-error hidden></p>
         <button class="btn btn-clay btn-block" type="submit" data-submit>File registration</button>
-        <p class="fineprint">Privacy: this form asks for no ID images and no guest names other than the person who booked. It goes only to {{ site.manager }} and is not stored on this website. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: {{ site.manager }}, {{ site.manager_phone }}.</p>
+        <p class="fineprint">Privacy: {% if site.guest_names %}guest names go by email to {{ site.manager }} only and are not stored on this website. {% else %}this form asks for no guest names. {% endif %}The website keeps only the unit, dates, head count, your name and email, the ID check reference and the result, and deletes them 60 days after check out. ID images stay with Stripe and are deleted after the check. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: {{ site.manager }}, {{ site.manager_phone }}.</p>
       </div>
       <div class="form-done" data-form-done hidden>
         <div class="check" aria-hidden="true"></div>
-        <h2>Registration filed</h2>
+        <h2>Filed. One more step.</h2>
         <p>Reference <b data-ref></b>. A copy is on its way to your email.</p>
-        <div class="form-error" data-review hidden></div>
-        <p>You can now send the guests their door code.</p>
+        <div class="id-next">
+          <p><b>Send this link to the person who booked</b> so they can confirm their ID:</p>
+          <p class="id-link"><input type="text" readonly data-id-link aria-label="ID check link"> <button class="btn btn-clay btn-small" type="button" data-copy>Copy</button></p>
+          <p><a class="btn btn-line btn-small" data-share href="#">Text or email it</a></p>
+        </div>
+        <div class="form-error late-note" data-review hidden></div>
+        <p><b>Do not send the door code yet.</b> You will get an email when the stay is approved.</p>
         <button class="btn btn-line btn-block" type="button" data-again>File another stay</button>
       </div>
     </form>
