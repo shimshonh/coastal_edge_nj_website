@@ -41,13 +41,6 @@
   });
   $('[data-add-guest]').addEventListener('click', function () { addRow(true); });
   addRow(false);
-  // A manual ID check asks who, when and how in place of a reference number.
-  function idMode() {
-    var manual = /manually/.test(form.id_vendor.value);
-    $$('[data-id-manual]').forEach(function (el) { el.hidden = !manual; });
-    $('[data-id-service]').hidden = manual;
-  }
-  form.id_vendor.addEventListener('change', idMode);
   form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); update(); });
   form.addEventListener('change', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
 
@@ -78,12 +71,8 @@
       if (nm && !nm.value.trim()) mark(nm, 'Add the name of ' + who);
       if (ag.value === '' || isNaN(v) || v < 0 || v > 110) mark(ag, 'Add the age of ' + who);
     });
-    if (!form.id_vendor.value) mark(form.id_vendor, 'Pick how the ID was checked');
-    else if (/manually/.test(form.id_vendor.value)) {
-      if (!form.id_who.value.trim()) mark(form.id_who, 'Add who checked the ID');
-      if (!form.id_date.value) mark(form.id_date, 'Add the date the ID was checked');
-      if (!form.id_how.value) mark(form.id_how, 'Say if the ID was checked in person or by video');
-    } else if (!form.id_ref.value.trim()) mark(form.id_ref, 'Add the reference number from the ID check');
+    if (!form.id_vendor.value) mark(form.id_vendor, 'Pick the ID check service you used');
+    if (!form.id_ref.value.trim()) mark(form.id_ref, 'Add the reference number from the ID check');
     box('id_done', 'Confirm the ID check is completed and passed (you cannot file without it)');
     box('names_kept', 'Confirm you have the names and ages of everyone staying');
     if (!$('[data-guardian]').hidden) box('guardian', 'Confirm everyone under 21 is with a parent or guardian');
@@ -131,9 +120,9 @@
   });
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'agreement', 'id_ref', 'id_who', 'id_date', 'id_how', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
+    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'agreement', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
     ['id_done', 'names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
-    list.innerHTML = ''; addRow(false); idMode();
+    list.innerHTML = ''; addRow(false);
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;
   });
 })();

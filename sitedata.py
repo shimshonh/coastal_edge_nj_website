@@ -37,7 +37,7 @@ SITE = {
     "manager_tel": "+17329880048",
     "manager_email": "general@townsmen.co",
     # Guest registration (/owners/guest-registration/). Names are off (Dec 31 2026): the form asks only ages.
-    # True adds a name box per guest; names then go by email to management only and are never stored.
+    # True adds a name box per guest; names then go by email to management only.
     "guest_names": False,
     # The three ID check services owners may use (keep in step with ID_VENDORS in lib/guest.js). Prices checked Dec 31 2026.
     "guest_id_vendors": [

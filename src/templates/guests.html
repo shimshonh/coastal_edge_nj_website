@@ -37,20 +37,14 @@
 
         <h2>ID check</h2>
         <div class="id-apps">
-          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older. You can also check the ID yourself, in person or by video, and say so below.</p>
+          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older.</p>
           <ul class="vendor-list">{% for v in site.guest_id_vendors %}<li><a href="{{ v.url }}" target="_blank" rel="noopener nofollow"><b>{{ v.name }}</b></a>: {{ v.price }}</li>{% endfor %}</ul>
-          <p>Guest IDs stay with you and the service. They never come to the building.</p>
+          <p>The account is yours, not the guest's. You send the person who booked a link from the service, they take a photo of their ID and a selfie, and you see the result. Guest IDs stay with you and the service. They never come to the building.</p>
         </div>
         <div class="field-row">
-          <label class="field"><span>How the ID was checked</span><select name="id_vendor" required data-id-vendor><option value="">Pick one</option>{% for v in site.guest_id_vendors %}<option>{{ v.name }}</option>{% endfor %}<option>Checked manually by the owner or manager</option></select></label>
-          <label class="field" data-id-service><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80"></label>
+          <label class="field"><span>Service you used</span><select name="id_vendor" required><option value="">Pick one</option>{% for v in site.guest_id_vendors %}<option>{{ v.name }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80" required></label>
         </div>
-        <div class="field-row" data-id-manual hidden>
-          <label class="field"><span>Who checked it</span><input name="id_who" type="text" maxlength="100"></label>
-          <label class="field field-md"><span>Date checked</span><input name="id_date" type="date"></label>
-          <label class="field field-md"><span>How</span><select name="id_how"><option value="">Pick one</option><option>In person</option><option>By video</option></select></label>
-        </div>
-        <p class="field-note" data-id-manual hidden>A manual check is allowed, but it is marked as manual for management.</p>
 
         <h2>Owner confirms</h2>
         <label class="check-line"><input type="checkbox" name="id_done" required> <span>The ID check of the person who booked is completed and passed, and they are 25 or older.</span></label>

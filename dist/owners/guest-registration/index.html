@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/belleza-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=26ba5689">
+<link rel="stylesheet" href="/css/site.css?v=2103a319">
 
 </head>
 <body class="inner">
@@ -105,20 +105,14 @@
 
         <h2>ID check</h2>
         <div class="id-apps">
-          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older. You can also check the ID yourself, in person or by video, and say so below.</p>
+          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older.</p>
           <ul class="vendor-list"><li><a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow"><b>Autohost (Checktiv)</b></a>: pay per check, about $0.35 to $1.25, no monthly fee, $5 free to start</li><li><a href="https://chekin.com/" target="_blank" rel="noopener nofollow"><b>Chekin</b></a>: monthly plan from about 6 euros per unit (annual billing for one unit), ID checks billed per use</li><li><a href="https://didit.me/" target="_blank" rel="noopener nofollow"><b>Didit</b></a>: about $0.33 per check, roughly the first 30 checks each month free</li></ul>
-          <p>Guest IDs stay with you and the service. They never come to the building.</p>
+          <p>The account is yours, not the guest's. You send the person who booked a link from the service, they take a photo of their ID and a selfie, and you see the result. Guest IDs stay with you and the service. They never come to the building.</p>
         </div>
         <div class="field-row">
-          <label class="field"><span>How the ID was checked</span><select name="id_vendor" required data-id-vendor><option value="">Pick one</option><option>Autohost (Checktiv)</option><option>Chekin</option><option>Didit</option><option>Checked manually by the owner or manager</option></select></label>
-          <label class="field" data-id-service><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80"></label>
+          <label class="field"><span>Service you used</span><select name="id_vendor" required><option value="">Pick one</option><option>Autohost (Checktiv)</option><option>Chekin</option><option>Didit</option></select></label>
+          <label class="field"><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80" required></label>
         </div>
-        <div class="field-row" data-id-manual hidden>
-          <label class="field"><span>Who checked it</span><input name="id_who" type="text" maxlength="100"></label>
-          <label class="field field-md"><span>Date checked</span><input name="id_date" type="date"></label>
-          <label class="field field-md"><span>How</span><select name="id_how"><option value="">Pick one</option><option>In person</option><option>By video</option></select></label>
-        </div>
-        <p class="field-note" data-id-manual hidden>A manual check is allowed, but it is marked as manual for management.</p>
 
         <h2>Owner confirms</h2>
         <label class="check-line"><input type="checkbox" name="id_done" required> <span>The ID check of the person who booked is completed and passed, and they are 25 or older.</span></label>

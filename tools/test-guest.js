@@ -6,7 +6,7 @@ global.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return { ok: 
 process.env.RESEND_API_KEY = 'test';
 
 const api = require(path.join(root, 'api/guest.js'));
-const { check, etMoment, MANUAL } = require(path.join(root, 'lib/guest.js'));
+const { check, etMoment } = require(path.join(root, 'lib/guest.js'));
 const call = (body) => new Promise((resolve) => {
   const res = { statusCode: 200, setHeader() {}, end(s) { resolve({ status: this.statusCode, body: s && JSON.parse(s) }); } };
   api({ method: 'POST', headers: { 'x-forwarded-for': '9.9.9.' + Math.random() }, body }, res);
@@ -36,17 +36,8 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
   r = await call({ ...good(), checkin: day(0), arrival: '23:00', checkout: day(3) });
   ok((r.body.flags || []).some((f) => /^Late/.test(f)) && / \(late\)/.test(mails[0].subject), 'late shows in subject');
 
-  // Manual ID check
-  mails.length = 0;
-  r = await call({ ...good(), id_vendor: MANUAL, id_ref: '', id_who: 'Pat Owner', id_date: day(1), id_how: 'By video' });
-  ok(r.body.approved && /manual ID check/.test(mails[0].subject) && /MANUAL CHECK, not an outside service\. Checked by video by Pat Owner/.test(mails[0].text), 'manual check allowed and marked', mails[0].subject);
-  r = await call({ ...good(), id_vendor: MANUAL, id_ref: '', id_who: '', id_date: day(1), id_how: 'By video' });
-  ok(r.status === 400 && r.body.field === 'id_who', 'manual check needs who');
-  r = await call({ ...good(), id_vendor: MANUAL, id_who: 'Pat', id_date: day(1), id_how: '' });
-  ok(r.status === 400 && r.body.field === 'id_how', 'manual check needs in person or video');
-
   // Required items
-  for (const [k, v, f] of [['id_done', '', 'id_done'], ['id_vendor', 'Airbnb', 'id_vendor'], ['id_ref', '', 'id_ref'], ['names_kept', '', 'names_kept'], ['guardian', '', 'guardian'],
+  for (const [k, v, f] of [['id_done', '', 'id_done'], ['id_vendor', 'Checked manually by the owner or manager', 'id_vendor'], ['id_ref', '', 'id_ref'], ['names_kept', '', 'names_kept'], ['guardian', '', 'guardian'],
     ['rules_posted', '', 'rules_posted'], ['no_pets', '', 'no_pets'], ['damage', '', 'damage'], ['unit', '999', 'unit'], ['checkout', day(4), 'checkout'], ['owner_email', 'x', 'owner_email']]) {
     r = await call({ ...good(), [k]: v });
     ok(r.status === 400 && r.body.field === f, `${k} required`, r.body.error);
