@@ -54,8 +54,19 @@
     }
   }
   form.checkin.addEventListener('change', dates); dates();
-  form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); update(); });
-  form.addEventListener('change', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
+  // After a try to file, the list of what is missing updates as each item is fixed, and goes away when all are done.
+  var tried = false;
+  function showProblems() {
+    $$('.bad').forEach(function (el) { el.classList.remove('bad'); });
+    var bad = problems(), err = $('[data-error]');
+    if (!bad.length) { err.hidden = true; return bad; }
+    err.innerHTML = '<b>Still to fix (' + bad.length + '):</b><br>' + bad.map(function (b) { return b.msg; }).join('<br>');
+    err.hidden = false;
+    return bad;
+  }
+  function edited(e) { if (e.target.classList) e.target.classList.remove('bad'); update(); if (tried) showProblems(); }
+  form.addEventListener('input', edited);
+  form.addEventListener('change', edited);
 
   // Checks everything before sending and lists what is missing, in plain words.
   function problems() {
@@ -77,19 +88,17 @@
     box('rules_posted', 'Confirm the house rules are in your listing and in the unit');
     box('no_pets', 'Confirm no pets');
     box('damage', 'Confirm you are responsible for damage, cleaning and fines');
-    if (!form.owner_name.value.trim()) mark(form.owner_name, 'Add your name');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.owner_email.value.trim())) mark(form.owner_email, 'Add a valid email for yourself');
+    if (!form.owner_name.value.trim()) mark(form.owner_name, 'Add the owner or agent name');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.owner_email.value.trim())) mark(form.owner_email, 'Add a valid owner or agent email');
     return out;
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = $('[data-error]'), btn = $('[data-submit]');
-    var bad = problems();
-    if (bad.length) {
-      err.innerHTML = '<b>Please fix ' + (bad.length === 1 ? 'this' : 'these ' + bad.length) + ':</b><br>' + bad.map(function (b) { return b.msg; }).join('<br>');
-      err.hidden = false; bad[0].el.scrollIntoView({ block: 'center' }); return;
-    }
+    tried = true;
+    var bad = showProblems();
+    if (bad.length) { bad[0].el.scrollIntoView({ block: 'center' }); return; }
     err.hidden = true;
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = v; });
