@@ -152,6 +152,19 @@
     }
     $('[data-unpaid]').hidden = false;
   }
+  // Preview and local copies only (never the live site): fill in made-up answers so testing is quick.
+  if (/\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && !/[?&]paid=no/.test(location.search)) {
+    var day = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    form.unit.value = form.unit.options[1].value; form.platform.value = 'Airbnb';
+    form.checkin.value = day(10); form.checkout.value = day(13);
+    list.innerHTML = '';
+    [34, 32, 9].forEach(function (age, i) { addRow(false); $('[data-g-age]', $$('.guest-row', list)[i]).value = age; });
+    form.vehicles.value = 'Gray Honda Civic, NJ ABC123';
+    ['names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { if (form[n]) form[n].checked = true; });
+    form.owner_name.value = 'Test Owner'; form.owner_email.value = 'test@example.com'; form.owner_phone.value = '732-555-0100';
+    form.notes.value = 'Test filing, please ignore.';
+    dates(); update();
+  }
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
     ['checkin', 'checkout', 'vehicles', 'notes', 'platform_other'].forEach(function (n) { form[n].value = ''; });
