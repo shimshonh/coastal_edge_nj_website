@@ -439,7 +439,7 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
   .u-lay small { display: inline; margin-left: 6px; }
   .unit-row .link-btn { padding: 6px 0; }
   .modal-unit .unit-card { grid-template-columns: 1fr; } .unit-plan { border-right: 0; border-bottom: 1px solid var(--line); padding: 44px 16px 14px; } .unit-plan img { max-height: 230px; } .unit-info { padding: 20px 20px 24px; }
-  .mobile-bar { position: fixed; inset: auto 0 0 0; z-index: 65; display: grid; grid-template-columns: 1fr 1.6fr; background: #fff; border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
+  .mobile-bar { position: fixed; inset: auto 0 0 0; z-index: 65; display: grid; grid-template-columns: .8fr 1fr 1.3fr; background: #fff; border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   .mobile-bar a { display: grid; place-items: center; min-height: 46px; border-radius: var(--radius); text-decoration: none; font-weight: 600; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink); }
   .meter-key .meter-date { margin-left: 0; width: 100%; }
   .mobile-bar a.primary { background: var(--clay); border-color: var(--clay); color: #fff; }
@@ -517,3 +517,7 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .id-check { border: 0; padding: 0; margin: 0 0 14px; }
 .id-check legend { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; padding: 0; }
 .id-check.bad legend { color: #b3261e; }
+
+/* "Text us" buttons: only where the device can text (phones, tablets) */
+@media (hover: hover) and (pointer: fine) { .touch-only { display: none !important; } }
+@media (max-width: 380px) { .mobile-bar a { letter-spacing: .02em; font-size: .72rem; text-align: center; } }

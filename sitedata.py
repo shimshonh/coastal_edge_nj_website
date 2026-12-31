@@ -11,6 +11,8 @@ SITE = {
     "tagline": "New condominiums one block from the beach",
     "phone_display": "732-330-6651",
     "phone_tel": "+17323306651",
+    # "Text us" buttons open the phone's texting app to the sales line (Mike), with a starter message.
+    "sms_href": "sms:+17323306651?&body=Hi%2C%20I%27m%20interested%20in%20Coastal%20Edge.",
     "email": "info@coastaledgenj.com",
     "street": "401 Boulevard",
     "city": "Seaside Heights",

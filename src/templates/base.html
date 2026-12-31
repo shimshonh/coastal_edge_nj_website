@@ -59,8 +59,9 @@
   </nav>
   <div class="mobile-menu-foot">
     <a class="btn btn-clay" href="/contact/">Schedule a tour</a>
+    <a class="btn btn-line" href="{{ site.sms_href }}" data-text>Text us</a>
     <a class="owner-link" href="/owners/">Owners</a>
-    <p>Call <a href="tel:{{ site.phone_tel }}">{{ site.phone_display }}</a><br>{{ site.street }}, {{ site.city }}, {{ site.state }} {{ site.zip }}</p>
+    <p>Call or <a href="{{ site.sms_href }}" data-text>text</a> <a href="tel:{{ site.phone_tel }}">{{ site.phone_display }}</a><br>{{ site.street }}, {{ site.city }}, {{ site.state }} {{ site.zip }}</p>
   </div>
 </div>
 
@@ -78,6 +79,7 @@
     <div class="btn-row center">
       <a class="btn btn-clay" href="/contact/">Schedule a tour</a>
       <a class="btn btn-ghost" href="/brochure/">Get the brochure</a>
+      <a class="btn btn-ghost touch-only" href="{{ site.sms_href }}" data-text>Text us</a>
     </div>
   </div>
 </section>
@@ -88,7 +90,7 @@
     <div>
       <img class="footer-logo" src="/img/brand/logo-white.png" width="720" height="99" alt="Coastal Edge" loading="lazy">
       <p class="footer-addr">{{ site.street }}<br>{{ site.city }}, {{ site.state }} {{ site.zip }}</p>
-      <p><a href="tel:{{ site.phone_tel }}">{{ site.phone_display }}</a><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+      <p><a href="tel:{{ site.phone_tel }}">{{ site.phone_display }}</a> (<a href="{{ site.sms_href }}" data-text>text</a>)<br><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
       <p class="social">
         <a href="{{ site.instagram }}" rel="noopener" target="_blank">Instagram</a>
         <a href="{{ site.facebook }}" rel="noopener" target="_blank">Facebook</a>
@@ -126,6 +128,7 @@
 </footer>
 
 <div class="mobile-bar">
+  <a href="{{ site.sms_href }}" data-text>Text us</a>
   <a href="/contact/" data-inquire data-kind="pricing">Get pricing</a>
   <a href="/contact/" class="primary">Schedule a tour</a>
 </div>

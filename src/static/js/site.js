@@ -13,6 +13,7 @@
   }
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function num(n) { return Number(n).toLocaleString('en-US'); }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-text]'); if (a) track('text_click', { page: location.pathname }); });
   var t0 = Date.now(); // forms report how long the page was open, which helps sort people from bots
 
   /* visit: where this visitor came from and what they looked at. Sent only with a lead, for the sales team. */
