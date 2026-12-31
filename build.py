@@ -127,6 +127,15 @@ for g in D.GUIDES:
          ld(crumbs((g["h1"], f"/guides/{g['slug']}/")), {"@type": "Article", "headline": g["h1"], "description": g["desc"],
             "image": S["domain"] + large(g["img"]), "author": {"@id": S["domain"] + "/#sales"}, "publisher": {"@id": S["domain"] + "/#sales"},
             "mainEntityOfPage": f"{S['domain']}/guides/{g['slug']}/"}), guide=g)
+if D.NEWS:
+    page("/news/", "news.html", "News and Updates | Coastal Edge Condos, Seaside Heights NJ",
+         "Monthly news from Coastal Edge in Seaside Heights: building updates, what is available and life by the beach. Sign up to get it by email.",
+         ld(crumbs(("News", "/news/"))))
+for n in D.NEWS:
+    page(f"/news/{n['slug']}/", "post.html", n["title"], n["desc"],
+         ld(crumbs(("News", "/news/"), (n["h1"], f"/news/{n['slug']}/")), {"@type": "NewsArticle", "headline": n["h1"], "description": n["desc"],
+            "datePublished": n["date"], "image": S["domain"] + large(n["img"]), "author": {"@id": S["domain"] + "/#sales"},
+            "publisher": {"@id": S["domain"] + "/#sales"}, "mainEntityOfPage": f"{S['domain']}/news/{n['slug']}/"}), post=n)
 page("/amenities/", "amenities.html", "Amenities | Indoor Pool, Rooftop Deck, Fitness | Coastal Edge",
      "Heated indoor pool and sauna, rooftop deck, fitness center, recreation room, pet wash and covered parking at Coastal Edge condos in Seaside Heights.",
      ld(crumbs(("Amenities", "/amenities/")), BUILDING))
@@ -157,7 +166,7 @@ if os.path.exists(DIST): shutil.rmtree(DIST)
 shutil.copytree(os.path.join(SRC, "static"), DIST)
 common = dict(site=S, nav=D.NAV, plans=D.PLANS, units=units, counts=counts, total=total, share=share, featured=featured, amenities=D.AMENITIES,
               amenity_list=D.AMENITY_LIST, finishes=D.FINISHES, nearby=D.NEARBY, drives=D.DRIVES, faq=D.FAQ,
-              gallery=D.GALLERY, guides=D.GUIDES, unit_pages={u['num'] for u in featured}, gallery_by={g[0]: g for g in D.GALLERY}, year=datetime.date.today().year,
+              gallery=D.GALLERY, guides=D.GUIDES, news=D.NEWS, unit_pages={u['num'] for u in featured}, gallery_by={g[0]: g for g in D.GALLERY}, year=datetime.date.today().year,
               client_data=Markup(json.dumps({"units": client_units, "plans": client_plans}, separators=(",", ":"))))
 for pg in PAGES:
     out = os.path.join(DIST, pg["path"].lstrip("/"))
@@ -188,7 +197,7 @@ facts = {
     "faq": [{"q": q, "a": a} for q, a in D.FAQ],
     "pages": {**{f"residence_{u['num']}": f"/residences/{u['num']}/" for u in featured},
               **{g["slug"].replace("-", "_"): f"/guides/{g['slug']}/" for g in D.GUIDES}, "availability": "/availability/", "floor_plans": "/floor-plans/", "amenities": "/amenities/", "gallery": "/gallery/",
-              "neighborhood": "/neighborhood/", "faq": "/faq/", "schedule_a_tour": "/contact/", "brochure": "/brochure/"},
+              "neighborhood": "/neighborhood/", "faq": "/faq/", "schedule_a_tour": "/contact/", "brochure": "/brochure/", **({"news": "/news/"} if D.NEWS else {})},
 }
 os.makedirs(os.path.join(ROOT, "lib"), exist_ok=True)
 json.dump(facts, open(os.path.join(ROOT, "lib", "facts.json"), "w"), indent=1)

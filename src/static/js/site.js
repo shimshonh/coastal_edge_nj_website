@@ -114,6 +114,7 @@
       var k = form.kind ? form.kind.value : '';
       txt.textContent = k === 'tour' ? 'We got your tour request. The sales team will reach out shortly to confirm a time.'
         : k === 'pricing' ? 'We got your request. The sales team will send pricing shortly.'
+        : k === 'updates' ? 'You are on the list. Look for our next update in your inbox.'
         : 'The sales team will be in touch shortly.';
     }
   }

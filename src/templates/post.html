@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block content %}
+<section class="plain-hero">
+  <div class="wrap narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/news/">News</a></nav>
+    <p class="eyebrow"><time datetime="{{ post.date }}">{{ post.date_label }}</time></p>
+    <h1>{{ post.h1 }}</h1>
+    <p>{{ post.intro }}</p>
+  </div>
+</section>
+<section class="section guide">
+  <div class="wrap narrow">
+    <figure class="guide-img">{{ pic(post.img, post.img_alt, '', '(min-width: 900px) 860px, 94vw', false) }}</figure>
+    {% for h, paras in post.sections %}
+    <h2>{{ h }}</h2>
+    {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+    {% endfor %}
+    <div class="btn-row">
+      <a class="btn btn-ink" href="/contact/">Schedule a tour</a>
+      {% for label, href in post.links %}<a class="btn btn-line" href="{{ href }}">{{ label }}</a>{% endfor %}
+    </div>
+    <div class="form-card news-signup">
+      <h2>Get the monthly update by email</h2>
+      <p>One short email a month. Unsubscribe any time.</p>
+      {% call m.inline_form('updates', 'Sign me up') %}{% endcall %}
+    </div>
+    <p><a class="arrow-link" href="/news/">All news</a></p>
+  </div>
+</section>
+{% endblock %}

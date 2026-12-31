@@ -270,6 +270,32 @@ GUIDES = [
     },
 ]
 
+# News posts. Newest first. Each monthly update email links to one of these.
+# Keep them short and factual: no internal prices, no promises of rental income.
+NEWS = [
+    {
+        "slug": "building-complete-what-is-left", "date": "2026-12-31", "date_label": "December 31, 2026",
+        "title": "Coastal Edge Is Finished: What Is Left | Coastal Edge News",
+        "desc": "Construction at Coastal Edge in Seaside Heights is complete. See the finished building, what is still available and how to book a tour.",
+        "h1": "The building is finished. Here is what is left.",
+        "intro": "If you asked about Coastal Edge while it was still a construction site, a lot has changed. The building is done, owners have moved in, and the homes are ready to see in person.",
+        "img": "front-wide", "img_alt": "The finished Coastal Edge building at 401 Boulevard, Seaside Heights",
+        "sections": [
+            ("Done and ready to move in", [
+                "Construction is complete at 401 Boulevard, one block from the beach and the boardwalk. The heated indoor pool, fitness center, rooftop deck and covered parking garage are all open.",
+                "Every home has a private deck and laundry inside the home, and comes with a 10 year new home warranty.",
+            ]),
+            ("What is still available", [
+                "Two bedroom plus den and three bedroom homes are still available on several floors. Some are listed publicly with prices on our availability page. For the rest, ask and we will send you the numbers.",
+            ]),
+            ("See it in person", [
+                "Photos only go so far. Most people decide after they walk through the model and stand on a deck. Tours are by appointment, seven days a week.",
+            ]),
+        ],
+        "links": [("See what is available", "/availability/"), ("Photo gallery", "/gallery/")],
+    },
+]
+
 NAV = [
     ("Availability", "/availability/"),
     ("Floor Plans", "/floor-plans/"),
