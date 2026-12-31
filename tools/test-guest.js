@@ -16,7 +16,7 @@ const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arrival: '16:00',
   guests: [{ age: '40' }, { age: '38' }, { age: '12' }], id_vendor: 'Autohost (Checktiv)', id_ref: 'AH-12345',
   id_done: 'on', names_kept: 'on', guardian: 'on', rules_posted: 'on', no_pets: 'on', damage: 'on',
-  parking: 'P12', vehicles: 'Gray Honda, NJ ABC123', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
+  vehicles: 'Gray Honda, NJ ABC123', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
 
 (async () => {
   let r = await call(good());

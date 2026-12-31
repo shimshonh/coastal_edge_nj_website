@@ -6,7 +6,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || form).querySelectorAll(s)); };
   var t0 = Date.now();
   var list = $('[data-guests]'), names = list.getAttribute('data-names') === '1';
-  var MAX = 6; // most guests per stay
+  var MAX = parseInt(list.getAttribute('data-max'), 10) || 6; // most guests per stay (guest_max in sitedata.py)
   var clean = function (x) { return String(x).replace(/[&<>]/g, ''); };
 
   // One row per guest: age (and name, if names are on). Row 1 is the person who booked.
@@ -36,7 +36,7 @@
     $('[data-sum]').textContent = a.length ? a.length + ' staying: ' + c21 + ' age 21+, ' + c18 + ' age 18 to 20, ' + (a.length - c21 - c18) + ' under 18' : '';
     var full = $$('.guest-row', list).length >= MAX;
     $('[data-add-guest]').hidden = full;
-    $('[data-max]').hidden = !full;
+    $('[data-max-note]').hidden = !full;
   }
   list.addEventListener('click', function (e) {
     if (e.target.classList.contains('g-del')) { list.removeChild(e.target.parentNode); number(); }
@@ -120,7 +120,7 @@
   });
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
+    ['checkin', 'checkout', 'vehicles', 'notes', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
     ['id_done', 'names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
     list.innerHTML = ''; addRow(false); dates();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;

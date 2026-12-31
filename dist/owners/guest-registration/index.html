@@ -90,16 +90,13 @@
 
         <h2>Guests</h2>
         <p class="field-note">List the age of everyone staying, including children, up to 6. Start with the person who booked. No names needed here.</p>
-        <div class="guest-list" data-guests data-names="0"></div>
+        <div class="guest-list" data-guests data-names="0" data-max="6"></div>
         <button class="btn btn-line btn-small add-guest" type="button" data-add-guest>+ Add a guest</button>
-        <p class="field-note" data-max hidden>Six guests is the most for one stay.</p>
+        <p class="field-note" data-max-note hidden>6 guests is the most for one stay.</p>
         <p class="field-note guest-sum" data-sum></p>
 
-        <h2>Cars and parking</h2>
-        <div class="field-row">
-          <label class="field"><span>Vehicles (make, color, plate) <em class="opt">Optional</em></span><input name="vehicles" type="text" placeholder="Gray Honda Pilot, NJ ABC123"></label>
-          <label class="field field-md"><span>Parking space <em class="opt">Optional</em></span><input name="parking" type="text"></label>
-        </div>
+        <h2>Cars</h2>
+        <label class="field"><span>Vehicles (make, color, plate) <em class="opt">Optional</em></span><input name="vehicles" type="text" placeholder="Gray Honda Pilot, NJ ABC123"></label>
 
         <h2>ID check</h2>
         <div class="id-apps">

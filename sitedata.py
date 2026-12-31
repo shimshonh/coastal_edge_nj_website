@@ -39,6 +39,8 @@ SITE = {
     # Guest registration (/owners/guest-registration/). Names are off (Dec 31 2026): the form asks only ages.
     # True adds a name box per guest; names then go by email to management only.
     "guest_names": False,
+    # Most guests per stay, children included (Shimshon 12/31). Keep in step with MAX_GUESTS in lib/guest.js.
+    "guest_max": 6,
     # The three ID check services owners may use (keep in step with ID_VENDORS in lib/guest.js). Prices checked Dec 31 2026.
     "guest_id_vendors": [
         {"name": "Autohost (Checktiv)", "url": "https://www.autohost.ai/", "price": "pay per check, about $0.35 to $1.25, no monthly fee, $5 free to start"},
