@@ -534,6 +534,13 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .guest-sum { min-height: 1.2em; }
 .guest-list.bad { outline: 2px solid #b3261e; outline-offset: 4px; border-radius: 4px; }
 .pay-note { text-align: center; margin-top: 8px; }
+.demo-bar { background: #fff4e0; color: #8a5200; border-bottom: 1px solid #f0d9a8; padding: 10px 16px; text-align: center; font-size: .95rem; }
+.demo-card .btn-block + .btn-block { margin-top: 10px; }
+.demo-frame { height: 220px; border-radius: 14px; background: #2b2f36; display: flex; align-items: center; justify-content: center; margin: 8px 0 16px; }
+.demo-idc { width: 76%; height: 62%; border: 3px dashed #fff; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; }
+.demo-oval { width: 130px; height: 170px; border: 3px dashed #fff; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; }
+.demo-mail { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 16px; font-size: .95rem; }
+.demo-ok { background: #e8f3ec; border-left: 4px solid #2e7d4f; padding: 8px 10px; margin: 8px 0; }
 .guest-next .ref-line { margin: 0 0 12px; }
 .guest-next input[readonly] { font-size: .9rem; color: #444; }
 .send-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; }

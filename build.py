@@ -152,6 +152,8 @@ page("/owners/guest-registration/", "guests.html", "Guest Registration | Coastal
      "Coastal Edge owners who rent: register short term rental guests at least 24 hours before arrival.", None, noindex=True)
 page("/owners/guest-registration/next/", "guest-next.html", "Send the ID Check Link | Coastal Edge Owners",
      "Coastal Edge owners: send the guest ID check link.", None, noindex=True)
+page("/owners/guest-registration/demo/", "guest-demo.html", "Demo | Coastal Edge Owners",
+     "Demo of the guest ID check.", None, noindex=True)
 page("/owners/id-check/", "id-check.html", "ID Check | Coastal Edge",
      "Coastal Edge guest ID check.", None, noindex=True)
 page("/thank-you/", "thankyou.html", "Thank You | Coastal Edge", "Thank you for contacting Coastal Edge.", None, noindex=True)

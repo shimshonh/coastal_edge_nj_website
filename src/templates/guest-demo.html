@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set hide_cta = true %}
+{% block content %}
+<div class="demo-bar">DEMO. This page stands in for Stripe. Nothing is charged, no ID is checked, and no email is sent.</div>
+<section class="section tight"><div class="wrap guest-wrap"><div class="form-card demo-card">
+  <div data-step="pay" hidden>
+    <p class="eyebrow">Stripe payment page (demo)</p>
+    <h2>$3.00</h2><p data-what></p>
+    <p class="field-note">On the real site this is Stripe's own page: card or Apple Pay, and Stripe emails a receipt.</p>
+    <a class="btn btn-clay btn-block" data-go="paid">Pay $3.00 (demo)</a>
+    <a class="btn btn-line btn-block" data-go="cancel">Back without paying</a>
+  </div>
+  <div data-step="start" hidden>
+    <p class="eyebrow">Stripe ID check (demo)</p>
+    <h2>Coastal Edge uses Stripe to verify your identity</h2>
+    <p>You'll need a driver's license, passport or ID card, and your phone camera for a quick selfie. No account or app.</p>
+    <a class="btn btn-clay btn-block" data-go="id">Get started</a>
+  </div>
+  <div data-step="id" hidden>
+    <p class="eyebrow">Stripe ID check (demo)</p>
+    <h2>Front of your driver's license</h2><p>Fit the whole ID in the frame, in good light.</p>
+    <div class="demo-frame"><div class="demo-idc">ID card</div></div>
+    <a class="btn btn-clay btn-block" data-go="selfie">Take photo (demo)</a>
+  </div>
+  <div data-step="selfie" hidden>
+    <p class="eyebrow">Stripe ID check (demo)</p>
+    <h2>Take a selfie</h2><p>Look at the camera. Stripe matches it to the photo on the ID.</p>
+    <div class="demo-frame"><div class="demo-oval">Your face</div></div>
+    <a class="btn btn-clay btn-block" data-go="done">Take selfie (demo)</a>
+  </div>
+  <div data-step="done" hidden>
+    <p class="eyebrow">Guest's phone</p>
+    <h2>Thank you</h2><p>Your ID check is in. Your host gets the result by email, usually within a few minutes, and will send your arrival details.</p>
+    <hr>
+    <p class="eyebrow">What the owner and Townsmen get by email</p>
+    <div class="demo-mail"><b data-subj></b><p class="demo-ok">Approved. You can send the guests their door code.</p>
+      <p>ID check of person who booked: ID confirmed by Stripe Identity (photo ID and selfie), matches the form. ID data deleted after the check.</p>
+      <p class="field-note">If the age on the ID did not match the form, the email would say "Not approved: the ID does not match the form".</p></div>
+    <a class="btn btn-line btn-block" href="/owners/guest-registration/">File another stay</a>
+  </div>
+</div></div></section>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), step = q.get('step') || 'pay', d = q.get('d') || '', info = {};
+  try { info = JSON.parse(atob(d.replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) {}
+  var el = document.querySelector('[data-step="' + step + '"]') || document.querySelector('[data-step="pay"]'); el.hidden = false;
+  var nice = function (s) { return s ? new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; };
+  var w = document.querySelector('[data-what]'); if (w) w.textContent = 'Guest ID check, Unit ' + (info.unit || '') + ', ' + nice(info.checkin);
+  var sj = document.querySelector('[data-subj]'); if (sj) sj.textContent = 'Approved: guest registration Unit ' + (info.unit || '') + ', ' + nice(info.checkin) + ' to ' + nice(info.checkout) + ' (' + ((info.ages || []).length) + ' guests)';
+  var go = { paid: '/owners/guest-registration/next/?ref=' + encodeURIComponent(info.ref || '') + '&v=demo_' + d + '&t=demo', cancel: '/owners/guest-registration/?paid=no',
+    id: '?step=id&d=' + d, selfie: '?step=selfie&d=' + d, done: '?step=done&d=' + d };
+  document.querySelectorAll('[data-go]').forEach(function (a) { a.href = go[a.getAttribute('data-go')]; });
+})();
+</script>
+{% endblock %}
