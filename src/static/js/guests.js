@@ -30,10 +30,11 @@
     update();
   }
   function update() {
+    $('[data-platform-other]').hidden = form.platform.value !== 'Other';
     var a = $$('[data-g-age]', list).map(function (i) { return i.value === '' ? NaN : parseInt(i.value, 10); }).filter(function (x) { return !isNaN(x); });
     $('[data-guardian]').hidden = !a.some(function (x) { return x < 21; });
     var c21 = a.filter(function (x) { return x >= 21; }).length, c18 = a.filter(function (x) { return x >= 18 && x < 21; }).length;
-    $('[data-sum]').textContent = a.length ? a.length + ' staying: ' + c21 + ' age 21+, ' + c18 + ' age 18 to 20, ' + (a.length - c21 - c18) + ' under 18' : '';
+    $('[data-sum]').textContent = a.length ? a.length + (a.length === 1 ? ' guest' : ' guests') + ': ' + c21 + ' age 21 or older, ' + c18 + ' age 18 to 20, ' + (a.length - c21 - c18) + ' under age 18' : '';
     var full = $$('.guest-row', list).length >= MAX;
     $('[data-add-guest]').hidden = full;
     $('[data-max-note]').hidden = !full;
@@ -75,6 +76,7 @@
     var box = function (n, msg) { if (!form[n].checked) mark(form[n], msg); };
     if (!form.unit.value) mark(form.unit, 'Pick the unit');
     if (!form.platform.value) mark(form.platform, 'Pick where it was booked');
+    else if (form.platform.value === 'Other' && !form.platform_other.value.trim()) mark(form.platform_other, 'Say where it was booked');
     if (!form.checkin.value) mark(form.checkin, 'Add the check in date');
     if (!form.checkout.value) mark(form.checkout, 'Add the check out date');
     else if (form.checkin.value && form.checkout.value <= form.checkin.value) mark(form.checkout, 'Check out must be after check in');
@@ -152,7 +154,7 @@
   }
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'notes'].forEach(function (n) { form[n].value = ''; });
+    ['checkin', 'checkout', 'vehicles', 'notes', 'platform_other'].forEach(function (n) { form[n].value = ''; });
     ['names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
     list.innerHTML = ''; addRow(false); dates();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;

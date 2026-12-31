@@ -83,7 +83,7 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
   await hook('identity.verification_session.verified', vs);
   ok(mails.length === 2 && mails[0].to.join() === 'general@townsmen.co' && /^Approved: guest registration Unit 306/.test(mails[0].subject) && /^Approved/.test(mails[1].subject) && mails[1].to[0] === 'pat@example.com', 'ID age matches the form: approved emails to management and owner', mails[0].subject);
   ok(calls.some((c) => /\/redact$/.test(c[1])), 'ID data deleted at Stripe');
-  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 total: 2 age 21\+, 0 age 18 to 20, 1 under 18/.test(mails[0].text) && /ID confirmed by Stripe Identity .*matches the form/.test(mails[0].text) && !/too young|under 25/i.test(mails[0].text), 'email has ages, head count and ID result, no names');
+  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 guests: 2 age 21 or older, 0 age 18 to 20, 1 under age 18/.test(mails[0].text) && /ID confirmed by Stripe Identity .*matches the form/.test(mails[0].text) && !/too young|under 25/i.test(mails[0].text), 'email has ages, head count and ID result, no names');
   mails.length = 0;
   await hook('identity.verification_session.verified', vs);
   ok(mails.length === 0, 'repeat webhook sends nothing more');
@@ -133,7 +133,11 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
   r = await call({ ...good(), names_on: 1 });
   ok(r.status === 400 && /name of the person who booked/.test(r.body.error), 'with names on, names required');
   r = await call({ ...good(), guests: Array(7).fill({ age: '30' }) });
-  ok(r.status === 400 && /no more than 6/.test(r.body.error), '7 guests refused', r.body.error);
+  ok(r.status === 400 && /Maximum 6 guests total/.test(r.body.error), '7 guests refused', r.body.error);
+  r = await call({ ...good(), platform: 'Other' });
+  ok(r.status === 400 && r.body.field === 'platform_other', 'Other needs where it was booked', r.body.error);
+  r = await call({ ...good(), platform: 'Other', platform_other: 'Booking.com' });
+  ok(r.status === 200 && Object.values(sessions).some((x) => x.metadata && x.metadata.platform === 'Other: Booking.com'), 'Other plus where goes with the stay');
   r = await call({ ...good(), guests: Array(6).fill({ age: '30' }) });
   ok(r.status === 200, '6 guests allowed');
   r = await call({ ...good(), checkout: day(3) });

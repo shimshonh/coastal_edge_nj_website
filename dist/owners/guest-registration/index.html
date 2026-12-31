@@ -81,8 +81,9 @@
         <h2>The stay</h2>
         <div class="field-row">
           <label class="field"><span>Unit</span><select name="unit" required><option value="">Pick one</option><option>201</option><option>202</option><option>203</option><option>204</option><option>205</option><option>206</option><option>207</option><option>208</option><option>301</option><option>302</option><option>303</option><option>304</option><option>305</option><option>306</option><option>307</option><option>308</option><option>401</option><option>402</option><option>403</option><option>404</option><option>405</option><option>406</option><option>407</option><option>408</option><option>409</option><option>410</option><option>501</option><option>502</option><option>503</option><option>504</option><option>505</option><option>506</option><option>507</option><option>508</option><option>509</option><option>510</option></select></label>
-          <label class="field"><span>Booked through</span><select name="platform" required><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
+          <label class="field"><span>Booked through</span><select name="platform" required data-platform><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
         </div>
+        <label class="field" data-platform-other hidden><span>Where was it booked?</span><input name="platform_other" type="text" maxlength="60" placeholder="Website or company name"></label>
         <div class="field-row">
           <label class="field"><span>Check in</span><input name="checkin" type="date" required></label>
           <label class="field"><span>Arriving about</span><select name="arrival"><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 PM</option><option value="13:00">1:00 PM</option><option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option><option value="16:00" selected>4:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option><option value="21:00">9:00 PM</option><option value="22:00">10:00 PM</option></select></label>
@@ -90,10 +91,10 @@
         </div>
 
         <h2>Guests</h2>
-        <p class="field-note">List the age of everyone staying, including children, up to 6. Start with the person who booked. No names needed here.</p>
+        <p class="field-note">Maximum 6 guests total, including children. Add one line per person and enter their age, starting with the person who booked. No names needed.</p>
         <div class="guest-list" data-guests data-names="0" data-max="6"></div>
         <button class="btn btn-line btn-small add-guest" type="button" data-add-guest>+ Add a guest</button>
-        <p class="field-note" data-max-note hidden>6 guests is the most for one stay.</p>
+        <p class="field-note" data-max-note hidden>That is the maximum: 6 guests total, including children.</p>
         <p class="field-note guest-sum" data-sum></p>
 
         <h2>Cars</h2>
@@ -138,7 +139,7 @@
     </form>
   </div>
 </section>
-<script src="/js/guests.js?v=be28e5a3" defer></script>
+<script src="/js/guests.js?v=cc895f05" defer></script>
 </main>
 
 

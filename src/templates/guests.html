@@ -13,8 +13,9 @@
         <h2>The stay</h2>
         <div class="field-row">
           <label class="field"><span>Unit</span><select name="unit" required><option value="">Pick one</option>{% for u in units if u.num >= 200 %}<option>{{ u.num }}</option>{% endfor %}</select></label>
-          <label class="field"><span>Booked through</span><select name="platform" required><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
+          <label class="field"><span>Booked through</span><select name="platform" required data-platform><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
         </div>
+        <label class="field" data-platform-other hidden><span>Where was it booked?</span><input name="platform_other" type="text" maxlength="60" placeholder="Website or company name"></label>
         <div class="field-row">
           <label class="field"><span>Check in</span><input name="checkin" type="date" required></label>
           <label class="field"><span>Arriving about</span><select name="arrival">{% for h in range(8, 23) %}<option value="{{ '%02d' % h }}:00"{% if h == 16 %} selected{% endif %}>{{ (h - 1) % 12 + 1 }}:00 {{ 'AM' if h < 12 else 'PM' }}</option>{% endfor %}</select></label>
@@ -22,10 +23,10 @@
         </div>
 
         <h2>Guests</h2>
-        <p class="field-note">List the age of everyone staying, including children, up to {{ site.guest_max }}. Start with the person who booked.{% if not site.guest_names %} No names needed here.{% endif %}</p>
+        <p class="field-note">Maximum {{ site.guest_max }} guests total, including children. Add one line per person and enter their age, starting with the person who booked.{% if not site.guest_names %} No names needed.{% endif %}</p>
         <div class="guest-list" data-guests data-names="{{ 1 if site.guest_names else 0 }}" data-max="{{ site.guest_max }}"></div>
         <button class="btn btn-line btn-small add-guest" type="button" data-add-guest>+ Add a guest</button>
-        <p class="field-note" data-max-note hidden>{{ site.guest_max }} guests is the most for one stay.</p>
+        <p class="field-note" data-max-note hidden>That is the maximum: {{ site.guest_max }} guests total, including children.</p>
         <p class="field-note guest-sum" data-sum></p>
 
         <h2>Cars</h2>
