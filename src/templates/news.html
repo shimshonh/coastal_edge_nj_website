@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block content %}
+<section class="plain-hero">
+  <div class="wrap narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> News</nav>
+    <p class="eyebrow">News</p>
+    <h1>News from Coastal Edge</h1>
+    <p>A short update each month on the building, what is available and life one block from the beach.</p>
+  </div>
+</section>
+<section class="section guide">
+  <div class="wrap narrow">
+    <div class="news-list">
+      {% for n in news %}
+      <article class="news-item">
+        <a class="news-thumb" href="/news/{{ n.slug }}/">{{ pic(n.img, n.img_alt, '', '(min-width: 900px) 300px, 94vw') }}</a>
+        <div>
+          <p class="eyebrow"><time datetime="{{ n.date }}">{{ n.date_label }}</time></p>
+          <h2><a href="/news/{{ n.slug }}/">{{ n.h1 }}</a></h2>
+          <p>{{ n.intro }}</p>
+          <a class="arrow-link" href="/news/{{ n.slug }}/">Read more</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="form-card news-signup">
+      <h2>Get the monthly update by email</h2>
+      <p>One short email a month. Unsubscribe any time.</p>
+      {% call m.inline_form('updates', 'Sign me up') %}{% endcall %}
+    </div>
+  </div>
+</section>
+{% endblock %}

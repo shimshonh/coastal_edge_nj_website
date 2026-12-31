@@ -448,6 +448,7 @@
   "neighborhood": "/neighborhood/",
   "faq": "/faq/",
   "schedule_a_tour": "/contact/",
-  "brochure": "/brochure/"
+  "brochure": "/brochure/",
+  "news": "/news/"
  }
 }
