@@ -7,11 +7,11 @@
   var t0 = Date.now();
   var list = $('[data-guests]'), names = list.getAttribute('data-names') === '1';
   var MAX = 20;
+  var clean = function (x) { return String(x).replace(/[&<>]/g, ''); };
 
   // One row per guest: age (and name, if names are on). Row 1 is the person who booked.
   function addRow(focus) {
-    var n = $$('.guest-row', list).length;
-    if (n >= MAX) return;
+    if ($$('.guest-row', list).length >= MAX) return;
     var row = document.createElement('div');
     row.className = 'guest-row';
     row.innerHTML = '<span class="g-num"></span>'
@@ -29,13 +29,11 @@
     });
     update();
   }
-  function ages() { return $$('[data-g-age]', list).map(function (i) { return i.value === '' ? NaN : parseInt(i.value, 10); }); }
   function update() {
-    var a = ages().filter(function (x) { return !isNaN(x); });
-    var young = a.filter(function (x) { return x < 21; }).length;
-    $('[data-guardian]').hidden = !young;
-    var c21 = a.filter(function (x) { return x >= 21; }).length, c18 = a.filter(function (x) { return x >= 18 && x < 21; }).length, kids = a.length - c21 - c18;
-    $('[data-sum]').textContent = a.length ? a.length + ' staying: ' + c21 + ' age 21+, ' + c18 + ' age 18 to 20, ' + kids + ' under 18' : '';
+    var a = $$('[data-g-age]', list).map(function (i) { return i.value === '' ? NaN : parseInt(i.value, 10); }).filter(function (x) { return !isNaN(x); });
+    $('[data-guardian]').hidden = !a.some(function (x) { return x < 21; });
+    var c21 = a.filter(function (x) { return x >= 21; }).length, c18 = a.filter(function (x) { return x >= 18 && x < 21; }).length;
+    $('[data-sum]').textContent = a.length ? a.length + ' staying: ' + c21 + ' age 21+, ' + c18 + ' age 18 to 20, ' + (a.length - c21 - c18) + ' under 18' : '';
     $('[data-add-guest]').hidden = $$('.guest-row', list).length >= MAX;
   }
   list.addEventListener('click', function (e) {
@@ -43,7 +41,15 @@
   });
   $('[data-add-guest]').addEventListener('click', function () { addRow(true); });
   addRow(false);
+  // A manual ID check asks who, when and how in place of a reference number.
+  function idMode() {
+    var manual = /manually/.test(form.id_vendor.value);
+    $$('[data-id-manual]').forEach(function (el) { el.hidden = !manual; });
+    $('[data-id-service]').hidden = manual;
+  }
+  form.id_vendor.addEventListener('change', idMode);
   form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); update(); });
+  form.addEventListener('change', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
 
   function readFile(input) {
     return new Promise(function (ok, fail) {
@@ -61,6 +67,7 @@
   function problems() {
     var out = [];
     var mark = function (el, msg) { el.classList.add('bad'); out.push({ el: el, msg: msg }); };
+    var box = function (n, msg) { if (!form[n].checked) mark(form[n], msg); };
     if (!form.unit.value) mark(form.unit, 'Pick the unit');
     if (!form.checkin.value) mark(form.checkin, 'Add the check in date');
     if (!form.checkout.value) mark(form.checkout, 'Add the check out date');
@@ -71,9 +78,18 @@
       if (nm && !nm.value.trim()) mark(nm, 'Add the name of ' + who);
       if (ag.value === '' || isNaN(v) || v < 0 || v > 110) mark(ag, 'Add the age of ' + who);
     });
-    if (!$('[data-guardian]').hidden && !form.guardian.checked) mark(form.guardian, 'Confirm everyone under 21 is with a parent or guardian');
-    if (!form.rules_sent.checked) mark(form.rules_sent, 'Confirm the guests got the building rules');
-    if (!form.no_pets.checked) mark(form.no_pets, 'Confirm no pets');
+    if (!form.id_vendor.value) mark(form.id_vendor, 'Pick how the ID was checked');
+    else if (/manually/.test(form.id_vendor.value)) {
+      if (!form.id_who.value.trim()) mark(form.id_who, 'Add who checked the ID');
+      if (!form.id_date.value) mark(form.id_date, 'Add the date the ID was checked');
+      if (!form.id_how.value) mark(form.id_how, 'Say if the ID was checked in person or by video');
+    } else if (!form.id_ref.value.trim()) mark(form.id_ref, 'Add the reference number from the ID check');
+    box('id_done', 'Confirm the ID check is completed and passed (you cannot file without it)');
+    box('names_kept', 'Confirm you have the names and ages of everyone staying');
+    if (!$('[data-guardian]').hidden) box('guardian', 'Confirm everyone under 21 is with a parent or guardian');
+    box('rules_posted', 'Confirm the house rules are in your listing and in the unit');
+    box('no_pets', 'Confirm no pets');
+    box('damage', 'Confirm you are responsible for damage, cleaning and fines');
     if (!form.owner_name.value.trim()) mark(form.owner_name, 'Add your name');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.owner_email.value.trim())) mark(form.owner_email, 'Add a valid email for yourself');
     return out;
@@ -99,13 +115,11 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) { var x = new Error(j.error || 'Sorry, that did not go through. Please try again.'); x.field = j.field; throw x; } return j; }); })
       .then(function (j) {
         $('[data-form-body]').hidden = true; $('[data-form-done]').hidden = false;
-        $('[data-ref]').textContent = j.ref;
-        $('[data-id-link]').value = j.idLink || '';
-        var msg = 'Before your stay at Coastal Edge, the building asks the person who booked to confirm their ID. It takes about two minutes: ' + (j.idLink || '');
-        $('[data-share]').href = 'sms:?&body=' + encodeURIComponent(msg);
-        var rv = $('[data-review]');
-        if (j.review && j.review.length) { rv.innerHTML = '<b>Management will note:</b><br>' + j.review.map(function (x) { return x.replace(/[&<>]/g, ''); }).join('<br>'); rv.hidden = false; }
-        else rv.hidden = true;
+        $('[data-yes]').hidden = !j.approved; $('[data-no]').hidden = !!j.approved;
+        $('[data-ref]').textContent = j.ref; $('[data-ref2]').textContent = j.ref;
+        var rs = $('[data-reasons]'), fl = $('[data-flags]');
+        rs.hidden = !(j.reasons && j.reasons.length); if (!rs.hidden) rs.innerHTML = '<b>Why:</b><br>' + j.reasons.map(clean).join('<br>');
+        fl.hidden = !(j.flags && j.flags.length); if (!fl.hidden) fl.innerHTML = '<b>Noted for management:</b><br>' + j.flags.map(clean).join('<br>');
         window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 90 });
       })
       .catch(function (e2) {
@@ -115,17 +129,11 @@
       })
       .then(function () { btn.disabled = false; btn.textContent = label; });
   });
-  $('[data-copy]').addEventListener('click', function () {
-    var i = $('[data-id-link]'); i.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
-    this.textContent = 'Copied';
-  });
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'agreement'].forEach(function (n) { form[n].value = ''; });
-    ['rules_sent', 'no_pets', 'guardian'].forEach(function (n) { form[n].checked = false; });
-    list.innerHTML = ''; addRow(false);
-    $('[data-copy]').textContent = 'Copy';
+    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'agreement', 'id_ref', 'id_who', 'id_date', 'id_how', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
+    ['id_done', 'names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
+    list.innerHTML = ''; addRow(false); idMode();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;
   });
 })();

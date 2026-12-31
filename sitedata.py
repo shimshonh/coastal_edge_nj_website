@@ -37,7 +37,12 @@ SITE = {
     # Guest registration (/owners/guest-registration/). Names are off (Dec 31 2026): the form asks only ages.
     # True adds a name box per guest; names then go by email to management only and are never stored.
     "guest_names": False,
-    "guest_id_fee": "$1.50",
+    # The three ID check services owners may use (keep in step with ID_VENDORS in lib/guest.js). Prices checked Dec 31 2026.
+    "guest_id_vendors": [
+        {"name": "Autohost (Checktiv)", "url": "https://www.autohost.ai/", "price": "pay per check, about $0.35 to $1.25, no monthly fee, $5 free to start"},
+        {"name": "Chekin", "url": "https://chekin.com/", "price": "monthly plan from about 6 euros per unit (annual billing for one unit), ID checks billed per use"},
+        {"name": "Didit", "url": "https://didit.me/", "price": "about $0.33 per check, roughly the first 30 checks each month free"},
+    ],
     "updated": "December 27, 2026",
 }
 

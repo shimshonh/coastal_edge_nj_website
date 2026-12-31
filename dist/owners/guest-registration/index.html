@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/belleza-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=517f6a42">
+<link rel="stylesheet" href="/css/site.css?v=e273c2dc">
 
 </head>
 <body class="inner">
@@ -68,7 +68,7 @@
 </div>
 
 <main id="main">
-<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>File this once for every short term stay, at least 24 hours before your guests arrive. Late filings are still taken but marked late. Send the guests their door code only after you get the approval email.</p></div></section>
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>The unit owner, or their manager, files this once for every short term stay, at least 24 hours before the guests arrive. Late forms are still taken but marked late. You get an approved or not approved email right away. Send the door code only after it is approved.</p></div></section>
 <section class="section tight">
   <div class="wrap guest-wrap">
     <form class="form-card guest-form" data-guest-form novalidate>
@@ -88,11 +88,10 @@
         </div>
 
         <h2>Guests</h2>
-        <p class="field-note">List everyone staying, including children. Start with the person who booked. Ages only, no names.</p>
+        <p class="field-note">List the age of everyone staying, including children. Start with the person who booked. No names needed here.</p>
         <div class="guest-list" data-guests data-names="0"></div>
         <button class="btn btn-line btn-small add-guest" type="button" data-add-guest>+ Add a guest</button>
         <p class="field-note guest-sum" data-sum></p>
-        <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> <span>Everyone under 21 is staying with a parent or legal guardian.</span></label>
 
         <h2>Cars and parking</h2>
         <div class="field-row">
@@ -105,14 +104,28 @@
 
         <h2>ID check</h2>
         <div class="id-apps">
-          <p><b>How it works:</b> after you file, you get a link to send the person who booked. They take a photo of their driver's license or passport and a quick selfie. It takes about two minutes and is done by Stripe, an outside company, not by you or the building.</p>
-          <p><b>The stay is approved</b> once the ID check is done and shows they are 25 or older. If it is not done by check in time, the registration is not approved. The check costs $1.50 per stay, billed to the unit owner.</p>
-          <p>The building gets only the result and a reference number. ID images are deleted after the check.</p>
+          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older. You can also check the ID yourself, in person or by video, and say so below.</p>
+          <ul class="vendor-list"><li><a href="https://www.autohost.ai/" target="_blank" rel="noopener nofollow"><b>Autohost (Checktiv)</b></a>: pay per check, about $0.35 to $1.25, no monthly fee, $5 free to start</li><li><a href="https://chekin.com/" target="_blank" rel="noopener nofollow"><b>Chekin</b></a>: monthly plan from about 6 euros per unit (annual billing for one unit), ID checks billed per use</li><li><a href="https://didit.me/" target="_blank" rel="noopener nofollow"><b>Didit</b></a>: about $0.33 per check, roughly the first 30 checks each month free</li></ul>
+          <p>Guest IDs stay with you and the service. They never come to the building.</p>
         </div>
+        <div class="field-row">
+          <label class="field"><span>How the ID was checked</span><select name="id_vendor" required data-id-vendor><option value="">Pick one</option><option>Autohost (Checktiv)</option><option>Chekin</option><option>Didit</option><option>Checked manually by the owner or manager</option></select></label>
+          <label class="field" data-id-service><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80"></label>
+        </div>
+        <div class="field-row" data-id-manual hidden>
+          <label class="field"><span>Who checked it</span><input name="id_who" type="text" maxlength="100"></label>
+          <label class="field field-md"><span>Date checked</span><input name="id_date" type="date"></label>
+          <label class="field field-md"><span>How</span><select name="id_how"><option value="">Pick one</option><option>In person</option><option>By video</option></select></label>
+        </div>
+        <p class="field-note" data-id-manual hidden>A manual check is allowed, but it is marked as manual for management.</p>
 
-        <h2>Your confirmation</h2>
-        <label class="check-line"><input type="checkbox" name="rules_sent" required> <span>The guests got the building rules, including quiet hours (10 PM to 8 AM), no smoking or vaping, and no outside guests.</span></label>
+        <h2>Owner confirms</h2>
+        <label class="check-line"><input type="checkbox" name="id_done" required> <span>The ID check of the person who booked is completed and passed, and they are 25 or older.</span></label>
+        <label class="check-line"><input type="checkbox" name="names_kept" required> <span>I have the names and ages of everyone staying and will give them to management if asked.</span></label>
+        <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> <span>Everyone under 21 is staying with a parent or legal guardian.</span></label>
+        <label class="check-line"><input type="checkbox" name="rules_posted" required> <span>The building house rules are in my listing and posted inside the unit (quiet hours 10 PM to 8 AM, no smoking or vaping, no outside guests).</span></label>
         <label class="check-line"><input type="checkbox" name="no_pets" required> <span>No pets will stay.</span></label>
+        <label class="check-line"><input type="checkbox" name="damage" required> <span>I, the unit owner, am responsible for any damage, cleaning or fines caused by my guests.</span></label>
 
         <h2>About you</h2>
         <div class="field-row">
@@ -127,19 +140,13 @@
 
         <p class="form-error" data-error hidden></p>
         <button class="btn btn-clay btn-block" type="submit" data-submit>File registration</button>
-        <p class="fineprint">Privacy: this form asks for no guest names. The website keeps only the unit, dates, head count, your name and email, the ID check reference and the result, and deletes them 60 days after check out. ID images stay with Stripe and are deleted after the check. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: Townsmen Properties, 732-988-0048.</p>
+        <p class="fineprint">Privacy: this form asks for no guest names and no ID images. It goes only to Townsmen Properties by email and is not stored on this website. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: Townsmen Properties, 732-988-0048.</p>
       </div>
       <div class="form-done" data-form-done hidden>
-        <div class="check" aria-hidden="true"></div>
-        <h2>Filed. One more step.</h2>
-        <p>Reference <b data-ref></b>. A copy is on its way to your email.</p>
-        <div class="id-next">
-          <p><b>Send this link to the person who booked</b> so they can confirm their ID:</p>
-          <p class="id-link"><input type="text" readonly data-id-link aria-label="ID check link"> <button class="btn btn-clay btn-small" type="button" data-copy>Copy</button></p>
-          <p><a class="btn btn-line btn-small" data-share href="#">Text or email it</a></p>
-        </div>
-        <div class="form-error late-note" data-review hidden></div>
-        <p><b>Do not send the door code yet.</b> You will get an email when the stay is approved.</p>
+        <div data-yes><div class="check" aria-hidden="true"></div><h2>Approved</h2><p>Reference <b data-ref></b>. You can send the guests their door code. A copy is on its way to your email and to Townsmen Properties.</p></div>
+        <div data-no hidden><div class="check no" aria-hidden="true"></div><h2>Not approved</h2><p>Reference <b data-ref2></b>. Do not send the door code. If something on the form was wrong, file a new form with the right details.</p></div>
+        <div class="form-error" data-reasons hidden></div>
+        <div class="form-error late-note" data-flags hidden></div>
         <button class="btn btn-line btn-block" type="button" data-again>File another stay</button>
       </div>
     </form>

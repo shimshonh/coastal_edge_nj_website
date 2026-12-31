@@ -14,10 +14,6 @@
     {
       "path": "/api/followup/",
       "schedule": "0 15 * * *"
-    },
-    {
-      "path": "/api/guest-sweep/",
-      "schedule": "0 17 * * *"
     }
   ],
   "redirects": [
