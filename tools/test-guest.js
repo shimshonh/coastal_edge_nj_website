@@ -49,11 +49,12 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
   r = await call({ ...good(), names_on: 1 });
   ok(r.status === 400 && /name of the person who booked/.test(r.body.error), 'with names on, names required');
 
-  mails.length = 0;
-  r = await call({ ...good(), agreement: { name: 'lease.pdf', data: 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4 test').toString('base64') } });
-  ok(r.status === 200 && mails[0].attachments && mails[0].attachments[0].filename === 'lease.pdf', 'agreement attached to email');
-  r = await call({ ...good(), agreement: { name: 'x.exe', data: 'AAAA' } });
-  ok(r.status === 400, 'bad file type refused');
+  r = await call({ ...good(), guests: Array(7).fill({ age: '30' }) });
+  ok(r.status === 400 && /no more than 6/.test(r.body.error), '7 guests refused', r.body.error);
+  r = await call({ ...good(), guests: Array(6).fill({ age: '30' }) });
+  ok(r.status === 200, '6 guests allowed');
+  r = await call({ ...good(), checkout: day(3) });
+  ok(r.status === 400 && /after check in/.test(r.body.error), 'check out before check in refused');
 
   mails.length = 0;
   r = await call({ ...good(), website: 'spam' });

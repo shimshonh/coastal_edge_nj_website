@@ -6,7 +6,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || form).querySelectorAll(s)); };
   var t0 = Date.now();
   var list = $('[data-guests]'), names = list.getAttribute('data-names') === '1';
-  var MAX = 20;
+  var MAX = 6; // most guests per stay
   var clean = function (x) { return String(x).replace(/[&<>]/g, ''); };
 
   // One row per guest: age (and name, if names are on). Row 1 is the person who booked.
@@ -34,27 +34,28 @@
     $('[data-guardian]').hidden = !a.some(function (x) { return x < 21; });
     var c21 = a.filter(function (x) { return x >= 21; }).length, c18 = a.filter(function (x) { return x >= 18 && x < 21; }).length;
     $('[data-sum]').textContent = a.length ? a.length + ' staying: ' + c21 + ' age 21+, ' + c18 + ' age 18 to 20, ' + (a.length - c21 - c18) + ' under 18' : '';
-    $('[data-add-guest]').hidden = $$('.guest-row', list).length >= MAX;
+    var full = $$('.guest-row', list).length >= MAX;
+    $('[data-add-guest]').hidden = full;
+    $('[data-max]').hidden = !full;
   }
   list.addEventListener('click', function (e) {
     if (e.target.classList.contains('g-del')) { list.removeChild(e.target.parentNode); number(); }
   });
   $('[data-add-guest]').addEventListener('click', function () { addRow(true); });
   addRow(false);
+  // Dates: no check in before today, and check out at least one day after check in.
+  function iso(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function dates() {
+    form.checkin.min = iso(new Date(Date.now() - 86400000));
+    if (form.checkin.value) {
+      var next = new Date(form.checkin.value + 'T12:00:00'); next.setDate(next.getDate() + 1);
+      form.checkout.min = iso(next);
+      if (form.checkout.value && form.checkout.value <= form.checkin.value) form.checkout.value = '';
+    }
+  }
+  form.checkin.addEventListener('change', dates); dates();
   form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); update(); });
   form.addEventListener('change', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
-
-  function readFile(input) {
-    return new Promise(function (ok, fail) {
-      var f = input.files && input.files[0];
-      if (!f) return ok(null);
-      if (f.size > 3 * 1024 * 1024) return fail(new Error('The agreement file is too big. Please keep it under 3 MB.'));
-      var rd = new FileReader();
-      rd.onload = function () { ok({ name: f.name, data: String(rd.result) }); };
-      rd.onerror = function () { fail(new Error('Could not read the agreement file.')); };
-      rd.readAsDataURL(f);
-    });
-  }
 
   // Checks everything before sending and lists what is missing, in plain words.
   function problems() {
@@ -94,13 +95,12 @@
     }
     err.hidden = true;
     var data = {};
-    new FormData(form).forEach(function (v, k) { if (k !== 'agreement') data[k] = v; });
+    new FormData(form).forEach(function (v, k) { data[k] = v; });
     data.guests = $$('.guest-row', list).map(function (r) { var nm = $('[data-g-name]', r); return { name: nm ? nm.value : '', age: $('[data-g-age]', r).value }; });
     if (names) data.names_on = 1;
     data.js = 1; data.elapsed = Date.now() - t0;
     var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending';
-    readFile($('[data-file]'))
-      .then(function (file) { if (file) data.agreement = file; return fetch('/api/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); })
+    fetch('/api/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) { var x = new Error(j.error || 'Sorry, that did not go through. Please try again.'); x.field = j.field; throw x; } return j; }); })
       .then(function (j) {
         $('[data-form-body]').hidden = true; $('[data-form-done]').hidden = false;
@@ -120,9 +120,9 @@
   });
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'agreement', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
+    ['checkin', 'checkout', 'vehicles', 'parking', 'notes', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
     ['id_done', 'names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
-    list.innerHTML = ''; addRow(false);
+    list.innerHTML = ''; addRow(false); dates();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;
   });
 })();
