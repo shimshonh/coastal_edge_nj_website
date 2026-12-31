@@ -13,7 +13,7 @@
         <h2>The stay</h2>
         <div class="field-row">
           <label class="field"><span>Unit</span><select name="unit" required><option value="">Pick one</option>{% for u in units if u.num >= 200 %}<option>{{ u.num }}</option>{% endfor %}</select></label>
-          <label class="field"><span>Booked through <em class="opt">Optional</em></span><select name="platform"><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
+          <label class="field"><span>Booked through</span><select name="platform" required><option value="">Pick one</option><option>Airbnb</option><option>Vrbo</option><option>Rental agency or manager</option><option>Direct with owner</option><option>Other</option></select></label>
         </div>
         <div class="field-row">
           <label class="field"><span>Check in</span><input name="checkin" type="date" required></label>

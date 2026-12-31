@@ -74,6 +74,7 @@
     var mark = function (el, msg) { el.classList.add('bad'); out.push({ el: el, msg: msg }); };
     var box = function (n, msg) { if (!form[n].checked) mark(form[n], msg); };
     if (!form.unit.value) mark(form.unit, 'Pick the unit');
+    if (!form.platform.value) mark(form.platform, 'Pick where it was booked');
     if (!form.checkin.value) mark(form.checkin, 'Add the check in date');
     if (!form.checkout.value) mark(form.checkout, 'Add the check out date');
     else if (form.checkin.value && form.checkout.value <= form.checkin.value) mark(form.checkout, 'Check out must be after check in');

@@ -122,7 +122,7 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
 
   // Required items
   for (const [k, v, f] of [['names_kept', '', 'names_kept'], ['guardian', '', 'guardian'], ['rules_posted', '', 'rules_posted'], ['no_pets', '', 'no_pets'],
-    ['damage', '', 'damage'], ['unit', '999', 'unit'], ['checkout', day(4), 'checkout'], ['owner_email', 'x', 'owner_email']]) {
+    ['damage', '', 'damage'], ['unit', '999', 'unit'], ['platform', '', 'platform'], ['checkout', day(4), 'checkout'], ['owner_email', 'x', 'owner_email']]) {
     r = await call({ ...good(), [k]: v });
     ok(r.status === 400 && r.body.field === f, `${k} required`, r.body.error);
   }
