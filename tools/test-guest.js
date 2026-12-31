@@ -79,23 +79,30 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
 
   // 4b. Verified, 25+: approved to both, then Stripe deletes the ID data.
   mails.length = 0; calls.length = 0;
-  Object.assign(vs, { status: 'verified', last_error: null, verified_outputs: { dob: { year: 1985, month: 6, day: 1 } } });
+  Object.assign(vs, { status: 'verified', last_error: null, verified_outputs: { dob: { year: +day(5).slice(0, 4) - 40, month: 1, day: 1 } } }); // form says 40
   await hook('identity.verification_session.verified', vs);
-  ok(mails.length === 2 && mails[0].to.join() === 'general@townsmen.co' && /^Approved: guest registration Unit 306/.test(mails[0].subject) && /^Approved/.test(mails[1].subject) && mails[1].to[0] === 'pat@example.com', 'verified 25+: approved emails to management and owner', mails[0].subject);
+  ok(mails.length === 2 && mails[0].to.join() === 'general@townsmen.co' && /^Approved: guest registration Unit 306/.test(mails[0].subject) && /^Approved/.test(mails[1].subject) && mails[1].to[0] === 'pat@example.com', 'ID age matches the form: approved emails to management and owner', mails[0].subject);
   ok(calls.some((c) => /\/redact$/.test(c[1])), 'ID data deleted at Stripe');
-  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 total: 2 age 21\+, 0 age 18 to 20, 1 under 18/.test(mails[0].text) && /Verified by Stripe Identity/.test(mails[0].text), 'email has ages, head count and ID result, no names');
+  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 total: 2 age 21\+, 0 age 18 to 20, 1 under 18/.test(mails[0].text) && /ID confirmed by Stripe Identity .*matches the form/.test(mails[0].text) && !/too young|under 25/i.test(mails[0].text), 'email has ages, head count and ID result, no names');
   mails.length = 0;
   await hook('identity.verification_session.verified', vs);
   ok(mails.length === 0, 'repeat webhook sends nothing more');
   g = await go(`/api/guest-id/?v=${q.get('v')}&t=${q.get('t')}`);
   ok(g.to === '/owners/id-check/?s=done', 'link after the check says done');
 
-  // 4c. Verified but under 25 per the ID: not approved.
+  // 4c. ID age differs from the form: not approved, worded as a mismatch.
   mails.length = 0;
-  const young = { id: 'vs_y', status: 'verified', metadata: { ...vs.metadata }, verified_outputs: { dob: { year: new Date().getFullYear() - 23, month: 1, day: 1 } } };
+  const young = { id: 'vs_y', status: 'verified', metadata: { ...vs.metadata }, verified_outputs: { dob: { year: new Date().getFullYear() - 30, month: 1, day: 1 } } };
   sessions.vs_y = young;
   await G.result(await G.ID.get('vs_y'));
-  ok(mails.length === 2 && /^Not approved/.test(mails[0].subject) && /under 25 per their ID/.test(mails[0].text), 'ID shows under 25: not approved');
+  ok(mails.length === 2 && /^Not approved/.test(mails[0].subject) && /ID does not match the form/.test(mails[0].text) && !/too young|under 25/i.test(mails[0].text), 'ID age differs from the form: not approved as a mismatch');
+
+  // Birthday between filing and check in: either age matches.
+  mails.length = 0;
+  const bday = { id: 'vs_b', status: 'verified', metadata: { ...vs.metadata, ages: '40,38', checkin: '2027-01-05', checkout: '2027-01-08', filed: String(Date.parse('2026-12-31T15:00:00Z')) }, verified_outputs: { dob: { year: 1986, month: 1, day: 2 } } };
+  sessions.vs_b = bday;
+  await G.result(await G.ID.get('vs_b'));
+  ok(/^Approved/.test(mails[0].subject), 'turns 41 two days after filing, form says 40: still matches');
 
   // 4d. Not done by check in time: the daily run closes it.
   mails.length = 0;
