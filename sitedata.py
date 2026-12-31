@@ -41,12 +41,9 @@ SITE = {
     "guest_names": False,
     # Most guests per stay, children included (Shimshon 12/31). Keep in step with MAX_GUESTS in lib/guest.js.
     "guest_max": 6,
-    # The three ID check services owners may use (keep in step with ID_VENDORS in lib/guest.js). Prices checked Dec 31 2026.
-    "guest_id_vendors": [
-        {"name": "Autohost (Checktiv)", "url": "https://www.autohost.ai/", "price": "pay per check, about $0.35 to $1.25, no monthly fee, $5 free to start"},
-        {"name": "Chekin", "url": "https://chekin.com/", "price": "monthly plan from about 6 euros per unit (annual billing for one unit), ID checks billed per use"},
-        {"name": "Didit", "url": "https://didit.me/", "price": "about $0.33 per check, roughly the first 30 checks each month free"},
-    ],
+    # ID check fee the owner pays by card for each stay (Stripe Identity $1.50 plus card fee; the rest covers a second try).
+    # Keep in step with GUEST_ID_FEE_CENTS in lib/guest.js (default 300).
+    "guest_id_fee": "$3",
     "updated": "December 27, 2026",
 }
 
@@ -246,7 +243,7 @@ GUIDES = [
                 "The association's board may ask an owner for proof of insurance and a bond.",
             ]),
             ("Registering each booking", [
-                "Owners register each booking on the building's guest form at least 24 hours before the guests arrive, and the person who booked confirms their ID through an outside ID check. Owners get separate renter fobs for guests, so they never hand out their own.",
+                "Owners register each booking on the building's guest form at least 24 hours before the guests arrive, and the person who booked confirms their ID with a quick photo ID and selfie check on their phone. Owners get separate renter fobs for guests, so they never hand out their own.",
             ]),
             ("House rules for guests", [
                 "Quiet hours are 10 PM to 8 AM. Guests may not bring outside visitors into the building. Smoking and vaping are not allowed for short term rentals, and rugs are required in rented homes to keep noise down for neighbors.",

@@ -1,54 +1,130 @@
-// Exercises api/guest.js (guest registration v2) with a stand-in for the email service. Run: node tools/test-guest.js  (nothing is sent)
+// Exercises guest registration v3 (form, payment, ID check, result) with stand-ins for Stripe and the email service.
+// Run: node tools/test-guest.js  (nothing is sent, nothing is charged)
 const path = require('path');
+const crypto = require('crypto');
 const root = path.join(__dirname, '..');
-const mails = [];
-global.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return { ok: true, text: async () => '' }; };
-process.env.RESEND_API_KEY = 'test';
+const mails = [], calls = [];
+const sessions = {}; // fake Stripe: checkout and identity sessions by id
+const idem = {};
+let n = 0;
+const reply = (j, replayed) => ({ ok: true, json: async () => j, text: async () => '', headers: { get: (h) => (h === 'idempotent-replayed' && replayed ? 'true' : null) } });
+const unform = (body) => { const o = { metadata: {} }; for (const [k, v] of new URLSearchParams(body || '')) { const m = k.match(/^metadata\[(.+)\]$/); if (m) o.metadata[m[1]] = v; else o[k] = v; } return o; };
+global.fetch = async (url, o = {}) => {
+  if (url.startsWith('https://api.resend.com')) { mails.push(JSON.parse(o.body)); return reply({}); }
+  const p = url.replace('https://api.stripe.com/v1/', ''); calls.push([o.method, p, o.body]);
+  const key = o.headers && o.headers['Idempotency-Key'];
+  if (key && idem[key]) return reply(sessions[idem[key]], true);
+  let out;
+  if (p === 'checkout/sessions') { const f = unform(o.body); out = { id: 'cs_' + (++n), url: 'https://checkout.stripe.com/c/pay/cs_' + n, payment_status: 'unpaid', metadata: f.metadata, amount_total: +f['line_items[0][price_data][unit_amount]'] }; }
+  else if (p === 'identity/verification_sessions') { const f = unform(o.body); out = { id: 'vs_' + (++n), status: 'requires_input', url: 'https://verify.stripe.com/start/vs_' + n, metadata: f.metadata }; }
+  else if (/\/redact$/.test(p)) { const s = sessions[p.split('/')[2]]; s.redaction = { status: 'processing' }; out = s; }
+  else if (/\/cancel$/.test(p)) { const s = sessions[p.split('/')[2]]; s.status = 'canceled'; out = s; }
+  else if (p.startsWith('identity/verification_sessions?')) out = { data: Object.values(sessions).filter((s) => /^vs_/.test(s.id) && s.status === 'requires_input') };
+  else { const id = decodeURIComponent(p.split('/')[2].split('?')[0]); out = sessions[id]; }
+  if (out && out.id) sessions[out.id] = out;
+  if (key) idem[key] = out.id;
+  return reply(out);
+};
+process.env.RESEND_API_KEY = 'test'; process.env.STRIPE_SECRET_KEY = 'sk_test'; process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
 
 const api = require(path.join(root, 'api/guest.js'));
-const { check, etMoment } = require(path.join(root, 'lib/guest.js'));
+const idApi = require(path.join(root, 'api/guest-id.js'));
+const G = require(path.join(root, 'lib/guest.js'));
 const call = (body) => new Promise((resolve) => {
   const res = { statusCode: 200, setHeader() {}, end(s) { resolve({ status: this.statusCode, body: s && JSON.parse(s) }); } };
   api({ method: 'POST', headers: { 'x-forwarded-for': '9.9.9.' + Math.random() }, body }, res);
 });
+const go = (url) => new Promise((resolve) => {
+  const h = {}; const res = { statusCode: 200, setHeader(k, v) { h[k] = v; }, end() { resolve({ status: this.statusCode, to: h.Location }); } };
+  idApi({ method: 'GET', url, headers: {} }, res);
+});
+const hook = (type, obj) => { const raw = JSON.stringify({ type, data: { object: obj } }); const t = Math.floor(Date.now() / 1000);
+  return G.webhook(raw, `t=${t},v1=${crypto.createHmac('sha256', 'whsec_test').update(`${t}.${raw}`).digest('hex')}`); };
 const ok = (c, label, extra) => { console.log((c ? 'PASS ' : 'FAIL ') + label + (extra ? '  ' + extra : '')); if (!c) process.exitCode = 1; };
-const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const day = (k) => new Date(Date.now() + k * 86400000).toISOString().slice(0, 10);
 const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arrival: '16:00',
-  guests: [{ age: '40' }, { age: '38' }, { age: '12' }], id_vendor: 'Autohost (Checktiv)', id_ref: 'AH-12345',
-  id_done: 'on', names_kept: 'on', guardian: 'on', rules_posted: 'on', no_pets: 'on', damage: 'on',
+  guests: [{ age: '40' }, { age: '38' }, { age: '12' }], names_kept: 'on', guardian: 'on', rules_posted: 'on', no_pets: 'on', damage: 'on',
   vehicles: 'Gray Honda, NJ ABC123', owner_name: 'Pat Owner', owner_email: 'pat@example.com', platform: 'Airbnb' });
 
 (async () => {
+  // 1. Form passes: owner is sent to pay, nothing emailed yet.
   let r = await call(good());
-  ok(r.status === 200 && r.body.ok && r.body.approved && /^G306-/.test(r.body.ref) && !r.body.reasons.length, 'clean registration is approved', r.body.ref);
-  ok(mails.length === 2 && mails[0].to.join() === 'general@townsmen.co' && /^Approved: guest registration Unit 306/.test(mails[0].subject), 'emails management first', mails[0].subject);
-  ok(mails[1].to[0] === 'pat@example.com' && /^Approved/.test(mails[1].subject) && /door code/.test(mails[1].text), 'owner gets the approval');
-  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 total: 2 age 21\+, 0 age 18 to 20, 1 under 18/.test(mails[0].text), 'ages and head count, no names');
-  ok(/Autohost \(Checktiv\), reference AH-12345/.test(mails[0].text) && /Owner pays for any damage/.test(mails[0].text) && /posted in the unit/.test(mails[0].text), 'ID service, damage and house rules in email');
+  ok(r.status === 200 && r.body.ok && /^https:\/\/checkout\.stripe\.com/.test(r.body.pay) && r.body.approved === null && /^G306-/.test(r.body.ref), 'clean form goes to payment', r.body.ref);
+  const cs = Object.values(sessions).find((s) => /^cs_/.test(s.id));
+  ok(cs.amount_total === 300 && cs.metadata.ages === '40,38,12' && cs.metadata.email === 'pat@example.com' && !cs.metadata.names, 'fee $3, ages and owner ride with the payment, no names');
+  ok(mails.length === 0, 'no email before payment');
 
+  // 2. Paid: owner lands on the next page, gets the guest link by email once.
+  cs.payment_status = 'paid';
+  let g = await go('/api/guest-id/?cs=' + cs.id);
+  ok(/^\/owners\/guest-registration\/next\/\?ref=G306-.+&v=vs_\d+&t=[0-9a-f]{16}$/.test(g.to), 'after payment, owner sees the guest link page', g.to);
+  ok(mails.length === 1 && mails[0].to[0] === 'pat@example.com' && /^Next step: send the ID check link/.test(mails[0].subject) && /\/id\/\?v=vs_/.test(mails[0].text), 'owner emailed the guest link');
+  await hook('checkout.session.completed', cs);
+  ok(mails.length === 1 && Object.values(sessions).filter((s) => /^vs_/.test(s.id)).length === 1, 'webhook for the same payment adds no second check or email');
+  const vs = Object.values(sessions).find((s) => /^vs_/.test(s.id));
+  ok(vs.metadata.ref === cs.metadata.ref && vs.metadata.paid === cs.id, 'ID check carries the stay');
+
+  // 3. Guest opens the link: sent to Stripe. Bad token: link not found.
+  const q = new URLSearchParams(g.to.split('?')[1]);
+  g = await go(`/api/guest-id/?v=${q.get('v')}&t=${q.get('t')}`);
+  ok(g.to === vs.url, 'guest link goes to Stripe', g.to);
+  g = await go(`/api/guest-id/?v=${q.get('v')}&t=0000000000000000`);
+  ok(g.to === '/owners/id-check/?s=bad', 'tampered link refused');
+
+  // 4a. A failed try: owner told, guest can retry.
   mails.length = 0;
+  vs.last_error = { code: 'selfie_face_mismatch' };
+  await hook('identity.verification_session.requires_input', vs);
+  ok(mails.length === 1 && /^ID check needs another try/.test(mails[0].subject) && /selfie did not match/.test(mails[0].text), 'failed try: owner told to have them try again');
+
+  // 4b. Verified, 25+: approved to both, then Stripe deletes the ID data.
+  mails.length = 0; calls.length = 0;
+  Object.assign(vs, { status: 'verified', last_error: null, verified_outputs: { dob: { year: 1985, month: 6, day: 1 } } });
+  await hook('identity.verification_session.verified', vs);
+  ok(mails.length === 2 && mails[0].to.join() === 'general@townsmen.co' && /^Approved: guest registration Unit 306/.test(mails[0].subject) && /^Approved/.test(mails[1].subject) && mails[1].to[0] === 'pat@example.com', 'verified 25+: approved emails to management and owner', mails[0].subject);
+  ok(calls.some((c) => /\/redact$/.test(c[1])), 'ID data deleted at Stripe');
+  ok(/1\. 40 \(booked the stay\)/.test(mails[0].text) && /3 total: 2 age 21\+, 0 age 18 to 20, 1 under 18/.test(mails[0].text) && /Verified by Stripe Identity/.test(mails[0].text), 'email has ages, head count and ID result, no names');
+  mails.length = 0;
+  await hook('identity.verification_session.verified', vs);
+  ok(mails.length === 0, 'repeat webhook sends nothing more');
+  g = await go(`/api/guest-id/?v=${q.get('v')}&t=${q.get('t')}`);
+  ok(g.to === '/owners/id-check/?s=done', 'link after the check says done');
+
+  // 4c. Verified but under 25 per the ID: not approved.
+  mails.length = 0;
+  const young = { id: 'vs_y', status: 'verified', metadata: { ...vs.metadata }, verified_outputs: { dob: { year: new Date().getFullYear() - 23, month: 1, day: 1 } } };
+  sessions.vs_y = young;
+  await G.result(await G.ID.get('vs_y'));
+  ok(mails.length === 2 && /^Not approved/.test(mails[0].subject) && /under 25 per their ID/.test(mails[0].text), 'ID shows under 25: not approved');
+
+  // 4d. Not done by check in time: the daily run closes it.
+  mails.length = 0;
+  const late = { id: 'vs_l', status: 'requires_input', metadata: { ...vs.metadata, checkin: day(-1) } };
+  sessions.vs_l = late;
+  const sw = await G.sweep();
+  ok(sw.closed === 1 && late.status === 'canceled' && mails.length === 2 && /not finished by check in time/.test(mails[0].text), 'unfinished by check in: not approved', JSON.stringify(sw));
+
+  // Form rules that fail on their face: not approved at once, no charge.
+  mails.length = 0; calls.length = 0;
   r = await call({ ...good(), checkin: day(0), checkout: day(2), guests: [{ age: '20' }, { age: '19' }] });
-  ok(r.status === 200 && !r.body.approved && r.body.reasons.length === 3 && /^Not approved/.test(mails[0].subject), 'under 25, short stay, no one 21+: not approved', r.body.reasons.join(' | '));
+  ok(r.status === 200 && r.body.approved === false && !r.body.pay && r.body.reasons.length === 3 && /^Not approved/.test(mails[0].subject), 'under 25, short stay, no one 21+: not approved', r.body.reasons.join(' | '));
+  ok(!calls.some((c) => c[1] === 'checkout/sessions'), 'not approved on the form: no payment asked');
 
-  mails.length = 0;
-  const c = check({ ...good(), checkin: '2027-01-10', checkout: '2027-01-13' }, etMoment('2027-01-09', '17:00').getTime());
-  ok(!c.error && !c.reasons.length && c.flags.some((f) => /^Late: filed 23 hours/.test(f)), '23 hours ahead: approved, marked late', c.flags.join('; '));
-  r = await call({ ...good(), checkin: day(0), arrival: '23:00', checkout: day(3) });
-  ok((r.body.flags || []).some((f) => /^Late/.test(f)) && / \(late\)/.test(mails[0].subject), 'late shows in subject');
+  const c = G.check({ ...good(), checkin: '2027-01-10', checkout: '2027-01-13' }, G.etMoment('2027-01-09', '17:00').getTime());
+  ok(!c.error && !c.reasons.length && c.flags.some((f) => /^Late: filed 23 hours/.test(f)), '23 hours ahead: allowed, marked late', c.flags.join('; '));
 
   // Required items
-  for (const [k, v, f] of [['id_done', '', 'id_done'], ['id_vendor', 'Checked manually by the owner or manager', 'id_vendor'], ['id_ref', '', 'id_ref'], ['names_kept', '', 'names_kept'], ['guardian', '', 'guardian'],
-    ['rules_posted', '', 'rules_posted'], ['no_pets', '', 'no_pets'], ['damage', '', 'damage'], ['unit', '999', 'unit'], ['checkout', day(4), 'checkout'], ['owner_email', 'x', 'owner_email']]) {
+  for (const [k, v, f] of [['names_kept', '', 'names_kept'], ['guardian', '', 'guardian'], ['rules_posted', '', 'rules_posted'], ['no_pets', '', 'no_pets'],
+    ['damage', '', 'damage'], ['unit', '999', 'unit'], ['checkout', day(4), 'checkout'], ['owner_email', 'x', 'owner_email']]) {
     r = await call({ ...good(), [k]: v });
     ok(r.status === 400 && r.body.field === f, `${k} required`, r.body.error);
   }
   r = await call({ ...good(), guests: [{ age: '40' }, { age: '' }] });
   ok(r.status === 400 && /guest 2/.test(r.body.error), 'missing age named', r.body.error);
   r = await call({ ...good(), guests: [{ age: '40' }, { age: '30' }], guardian: '' });
-  ok(r.status === 200, 'no guardian box needed with no one under 21');
+  ok(r.status === 200 && r.body.pay, 'no guardian box needed with no one under 21');
   r = await call({ ...good(), names_on: 1 });
   ok(r.status === 400 && /name of the person who booked/.test(r.body.error), 'with names on, names required');
-
   r = await call({ ...good(), guests: Array(7).fill({ age: '30' }) });
   ok(r.status === 400 && /no more than 6/.test(r.body.error), '7 guests refused', r.body.error);
   r = await call({ ...good(), guests: Array(6).fill({ age: '30' }) });
@@ -56,8 +132,9 @@ const good = () => ({ js: 1, unit: '306', checkin: day(5), checkout: day(8), arr
   r = await call({ ...good(), checkout: day(3) });
   ok(r.status === 400 && /after check in/.test(r.body.error), 'check out before check in refused');
 
+  ok((await G.webhook('{"type":"x","data":{"object":{}}}', 't=1,v1=abc')).status === 400, 'webhook without a good signature refused');
   mails.length = 0;
   r = await call({ ...good(), website: 'spam' });
   ok(r.body.ok && mails.length === 0, 'bot honeypot drops silently');
-  ok(etMoment('2027-07-04', '16:00').toISOString() === '2027-07-04T20:00:00.000Z' && etMoment('2027-01-04', '16:00').toISOString() === '2027-01-04T21:00:00.000Z', 'Eastern time handled');
+  ok(G.etMoment('2027-07-04', '16:00').toISOString() === '2027-07-04T20:00:00.000Z' && G.etMoment('2027-01-04', '16:00').toISOString() === '2027-01-04T21:00:00.000Z', 'Eastern time handled');
 })();

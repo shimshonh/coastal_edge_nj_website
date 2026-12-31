@@ -72,9 +72,6 @@
       if (nm && !nm.value.trim()) mark(nm, 'Add the name of ' + who);
       if (ag.value === '' || isNaN(v) || v < 0 || v > 110) mark(ag, 'Add the age of ' + who);
     });
-    if (!form.id_vendor.value) mark(form.id_vendor, 'Pick the ID check service you used');
-    if (!form.id_ref.value.trim()) mark(form.id_ref, 'Add the reference number from the ID check');
-    box('id_done', 'Confirm the ID check is completed and passed (you cannot file without it)');
     box('names_kept', 'Confirm you have the names and ages of everyone staying');
     if (!$('[data-guardian]').hidden) box('guardian', 'Confirm everyone under 21 is with a parent or guardian');
     box('rules_posted', 'Confirm the house rules are in your listing and in the unit');
@@ -100,9 +97,13 @@
     if (names) data.names_on = 1;
     data.js = 1; data.elapsed = Date.now() - t0;
     var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending';
+    try { sessionStorage.setItem('ce_guest_form', JSON.stringify(data)); } catch (e3) {}
     fetch('/api/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) { var x = new Error(j.error || 'Sorry, that did not go through. Please try again.'); x.field = j.field; throw x; } return j; }); })
       .then(function (j) {
+        // Passed the rules on the form: on to Stripe to pay for the ID check. The answers stay in this tab in case they come back.
+        if (j.pay) { btn.textContent = 'Opening payment'; location.href = j.pay; return new Promise(function () {}); }
+        try { sessionStorage.removeItem('ce_guest_form'); } catch (e3) {}
         $('[data-form-body]').hidden = true; $('[data-form-done]').hidden = false;
         $('[data-yes]').hidden = !j.approved; $('[data-no]').hidden = !!j.approved;
         $('[data-ref]').textContent = j.ref; $('[data-ref2]').textContent = j.ref;
@@ -118,10 +119,31 @@
       })
       .then(function () { btn.disabled = false; btn.textContent = label; });
   });
+  // Back from Stripe without paying: put the answers back.
+  if (/[?&]paid=no/.test(location.search)) {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('ce_guest_form') || 'null'); } catch (e4) {}
+    if (saved) {
+      Object.keys(saved).forEach(function (k) {
+        var el = form.elements[k];
+        if (!el || !el.tagName) return;
+        if (el.type === 'checkbox') el.checked = !!saved[k]; else el.value = saved[k];
+      });
+      list.innerHTML = '';
+      (saved.guests || []).forEach(function (g, i) {
+        addRow(false);
+        var r = $$('.guest-row', list)[i];
+        $('[data-g-age]', r).value = g.age; var nm = $('[data-g-name]', r); if (nm) nm.value = g.name;
+      });
+      if (!$$('.guest-row', list).length) addRow(false);
+      dates(); update();
+    }
+    $('[data-unpaid]').hidden = false;
+  }
   $('[data-again]').addEventListener('click', function () {
     // Keeps the owner details, clears the stay.
-    ['checkin', 'checkout', 'vehicles', 'notes', 'id_ref', 'id_vendor'].forEach(function (n) { form[n].value = ''; });
-    ['id_done', 'names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
+    ['checkin', 'checkout', 'vehicles', 'notes'].forEach(function (n) { form[n].value = ''; });
+    ['names_kept', 'guardian', 'rules_posted', 'no_pets', 'damage'].forEach(function (n) { form[n].checked = false; });
     list.innerHTML = ''; addRow(false); dates();
     $('[data-form-done]').hidden = true; $('[data-form-body]').hidden = false;
   });

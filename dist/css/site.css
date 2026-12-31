@@ -533,7 +533,12 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 .add-guest { margin: 12px 0 8px; }
 .guest-sum { min-height: 1.2em; }
 .guest-list.bad { outline: 2px solid #b3261e; outline-offset: 4px; border-radius: 4px; }
-.vendor-list { margin: 0 0 8px 18px; padding: 0; } .vendor-list li { margin: 0 0 4px; }
+.pay-note { text-align: center; margin-top: 8px; }
+.guest-next .ref-line { margin: 0 0 12px; }
+.guest-next input[readonly] { font-size: .9rem; color: #444; }
+.send-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; }
+.send-row .btn { flex: 1 1 120px; text-align: center; }
+.next-steps { margin: 0 0 14px 20px; padding: 0; line-height: 1.6; }
 .form-done .check.no { background: #fdecea; }
 .form-done .check.no::after { content: "\2715"; color: #b3261e; border: 0; transform: none; left: 0; top: 0; width: 100%; height: 100%; text-align: center; font-size: 28px; line-height: 58px; }
 .form-done { text-align: left; }

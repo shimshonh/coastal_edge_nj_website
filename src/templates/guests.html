@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% set hide_cta = true %}
 {% block content %}
-<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>The unit owner, or their manager, files this once for every short term stay, at least 24 hours before the guests arrive. Late forms are still taken but marked late. You get an approved or not approved email right away. Send the door code only after it is approved.</p></div></section>
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owners who rent</p><h1>Guest registration</h1><p>The unit owner, or their manager, files this once for every short term stay, at least 24 hours before the guests arrive. Late forms are still taken but marked late. Then the person who booked does a quick ID check on their phone, and you get an approved or not approved email. Send the door code only after it is approved.</p></div></section>
 <section class="section tight">
   <div class="wrap guest-wrap">
     <form class="form-card guest-form" data-guest-form novalidate>
       <div data-form-body>
         <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
+        <p class="form-error late-note" data-unpaid hidden>Payment was not finished, so nothing was filed or charged. Your answers are still here. Please check them and file again.</p>
         <p class="form-key">Everything is required unless it says <em class="opt">Optional</em>.</p>
         <h2>The stay</h2>
         <div class="field-row">
@@ -32,17 +33,11 @@
 
         <h2>ID check</h2>
         <div class="id-apps">
-          <p>Before you file, check the ID of the person who booked. Use one of these outside services, on your own account and at your cost. The service checks their photo ID and a selfie and confirms they are 25 or older.</p>
-          <ul class="vendor-list">{% for v in site.guest_id_vendors %}<li><a href="{{ v.url }}" target="_blank" rel="noopener nofollow"><b>{{ v.name }}</b></a>: {{ v.price }}</li>{% endfor %}</ul>
-          <p>The account is yours, not the guest's. You send the person who booked a link from the service, they take a photo of their ID and a selfie, and you see the result. Guest IDs stay with you and the service. They never come to the building.</p>
-        </div>
-        <div class="field-row">
-          <label class="field"><span>Service you used</span><select name="id_vendor" required><option value="">Pick one</option>{% for v in site.guest_id_vendors %}<option>{{ v.name }}</option>{% endfor %}</select></label>
-          <label class="field"><span>Reference number from the check</span><input name="id_ref" type="text" maxlength="80" required></label>
+          <p>After you file, you pay {{ site.guest_id_fee }} by card and get a link to text or email the person who booked. On their phone they take a photo of their driver's license or passport and a selfie. It takes about two minutes, with no account or app.</p>
+          <p>The check is done by Stripe, the payment company. It confirms the ID is real, the selfie matches, and they are 25 or older. You and {{ site.manager }} get the approved or not approved email on its own. Stripe deletes the ID photos right after the check, and they never come to the building.</p>
         </div>
 
         <h2>Owner confirms</h2>
-        <label class="check-line"><input type="checkbox" name="id_done" required> <span>The ID check of the person who booked is completed and passed, and they are 25 or older.</span></label>
         <label class="check-line"><input type="checkbox" name="names_kept" required> <span>I have the names and ages of everyone staying and will give them to management if asked.</span></label>
         <label class="check-line" data-guardian hidden><input type="checkbox" name="guardian"> <span>Everyone under 21 is staying with a parent or legal guardian.</span></label>
         <label class="check-line"><input type="checkbox" name="rules_posted" required> <span>The building house rules are in my listing and posted inside the unit (quiet hours 10 PM to 8 AM, no smoking or vaping, no outside guests).</span></label>
@@ -61,12 +56,13 @@
         <label class="field"><span>Anything else? <em class="opt">Optional</em></span><textarea name="notes" rows="2"></textarea></label>
 
         <p class="form-error" data-error hidden></p>
-        <button class="btn btn-clay btn-block" type="submit" data-submit>File registration</button>
-        <p class="fineprint">Privacy: this form asks for no guest names{% if site.guest_names %} beyond what you enter above{% endif %} and no ID images. It goes only to {{ site.manager }} by email and is not stored on this website. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: {{ site.manager }}, {{ site.manager_phone }}.</p>
+        <button class="btn btn-clay btn-block" type="submit" data-submit>File and pay {{ site.guest_id_fee }} for the ID check</button>
+        <p class="field-note pay-note">You go to a secure Stripe page to pay. Not charged if the form is not approved.</p>
+        <p class="fineprint">Privacy: this form asks for no guest names{% if site.guest_names %} beyond what you enter above{% endif %}. It goes only to {{ site.manager }} by email and is not stored on this website. The ID check reads only whether the ID is valid and the date of birth, and Stripe deletes the ID photos and data right after. It follows the Coastal Edge Short Term Rental Policy (Rev 2.0). Questions: {{ site.manager }}, {{ site.manager_phone }}.</p>
       </div>
       <div class="form-done" data-form-done hidden>
-        <div data-yes><div class="check" aria-hidden="true"></div><h2>Approved</h2><p>Reference <b data-ref></b>. You can send the guests their door code. A copy is on its way to your email and to {{ site.manager }}.</p></div>
-        <div data-no hidden><div class="check no" aria-hidden="true"></div><h2>Not approved</h2><p>Reference <b data-ref2></b>. Do not send the door code. If something on the form was wrong, file a new form with the right details.</p></div>
+        <div data-yes><div class="check" aria-hidden="true"></div><h2>Approved</h2><p>Reference <b data-ref></b>. You can send the guests their door code.</p></div>
+        <div data-no hidden><div class="check no" aria-hidden="true"></div><h2>Not approved</h2><p>Reference <b data-ref2></b>. Nothing was charged. Do not send the door code. If something on the form was wrong, file a new form with the right details.</p></div>
         <div class="form-error" data-reasons hidden></div>
         <div class="form-error late-note" data-flags hidden></div>
         <button class="btn btn-line btn-block" type="button" data-again>File another stay</button>
