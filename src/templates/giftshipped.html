@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set hide_cta = true %}
+{% block content %}
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Owner gifts</p><h1>Mark as shipped</h1><p>Add the tracking number. The owner gets an email that their gift is on its way, with a link to track it.</p></div></section>
+<section class="section tight">
+  <div class="wrap guest-wrap">
+    <form class="form-card" data-ship-form novalidate>
+      <div data-form-body>
+        <div class="field-row">
+          <label class="field field-md"><span>Carrier</span><select name="carrier"><option>UPS</option><option>USPS</option><option>FedEx</option><option value="">Other</option></select></label>
+          <label class="field"><span>Tracking number</span><input name="tracking" type="text" required autocomplete="off"></label>
+        </div>
+        <p class="form-error" data-error hidden></p>
+        <button class="btn btn-clay btn-block" type="submit" data-submit>Email the owner</button>
+      </div>
+      <div class="form-done" data-form-done hidden><div class="check" aria-hidden="true"></div><h2>Sent</h2><p data-done-text>The owner has the tracking number.</p></div>
+    </form>
+  </div>
+</section>
+<script>
+(function () {
+  var f = document.querySelector('[data-ship-form]'), t = new URLSearchParams(location.search).get('t') || '';
+  var err = f.querySelector('[data-error]');
+  if (!t) { err.textContent = 'This page needs the link from the gift email.'; err.hidden = false; }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = f.querySelector('[data-submit]');
+    if (!f.tracking.value.trim()) { f.tracking.classList.add('bad'); err.textContent = 'Please add the tracking number.'; err.hidden = false; return; }
+    btn.disabled = true; err.hidden = true;
+    fetch('/api/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'shipped', t: t, carrier: f.carrier.value, tracking: f.tracking.value, js: 1 }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'That did not go through. Please try again.'); return j; }); })
+      .then(function (j) { f.querySelector('[data-form-body]').hidden = true; f.querySelector('[data-form-done]').hidden = false; if (j.name) f.querySelector('[data-done-text]').textContent = j.name + ' has the tracking number.'; })
+      .catch(function (e2) { err.textContent = e2.message; err.hidden = false; })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+{% endblock %}
