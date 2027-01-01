@@ -12,11 +12,7 @@
   "owner_portal": "https://townsmen.co/payonline/"
  },
  "summary": "36 residences on floors 2 to 5 (floors 2 and 3 have plans 1 to 8, floors 4 and 5 have plans 1 to 10). Construction is complete and homes are ready for move in. One block from the beach and boardwalk.",
- "counts": {
-  "available": 20,
-  "under_contract": 2,
-  "sold": 14
- },
+ "sales_progress": "Almost 50% sold or under contract",
  "plans": [
   {
    "plan": "Plan 01",

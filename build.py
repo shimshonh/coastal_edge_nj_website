@@ -96,7 +96,7 @@ page("/", "index.html", "New Condos for Sale in Seaside Heights, NJ | Coastal Ed
      "New 2 and 3 bedroom condos one block from the beach at 401 Boulevard, Seaside Heights. Private decks, heated indoor pool and parking. Book a tour.",
      ld(ORG, BUILDING, {"@type": "WebSite", "name": "Coastal Edge", "url": S["domain"] + "/"}), body_class="home")
 page("/availability/", "availability.html", "Available Condos for Sale | Coastal Edge, Seaside Heights NJ",
-     f"{counts['A']} new condos for sale at Coastal Edge, one block from the Seaside Heights beach. Two bedroom plus den and three bedroom homes. Request pricing.",
+     "New condos for sale at Coastal Edge, one block from the Seaside Heights beach. Two bedroom plus den and three bedroom homes. Request pricing.",
      ld(crumbs(("Availability", "/availability/")), BUILDING))
 page("/floor-plans/", "floorplans.html", "Floor Plans | 2 and 3 Bedroom Condos | Coastal Edge",
      "Ten floor plans from 1,303 to 1,580 square feet, each with a private deck. Compare two bedroom plus den and three bedroom layouts at Coastal Edge.",
@@ -178,7 +178,7 @@ open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDis
 facts = {
     "site": {k: S[k] for k in ("name", "phone_display", "email", "street", "city", "state", "zip", "tour_3d", "updated", "owner_portal")},
     "summary": "36 residences on floors 2 to 5 (floors 2 and 3 have plans 1 to 8, floors 4 and 5 have plans 1 to 10). Construction is complete and homes are ready for move in. One block from the beach and boardwalk.",
-    "counts": {"available": counts["A"], "under_contract": counts["U"], "sold": counts["S"]},
+    "sales_progress": "Almost 50% sold or under contract",
     "plans": [{"plan": p["name"], "bedrooms": p["beds_label"], "baths": p["baths"], "interior_sqft": p["sf"], "deck_sqft": p["deck"],
                "exposure": p["exposure_label"], "floors": p["floors"], "page": f"/floor-plans/{p['slug']}/"} for p in D.PLANS],
     "units": [{"unit": u["num"], "plan": u["plan"]["name"], "status": u["status_label"],

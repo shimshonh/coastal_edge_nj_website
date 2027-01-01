@@ -4,14 +4,14 @@
 
 {% macro sold_meter() %}
 <div class="meter reveal">
-  <p class="meter-title"><strong>{{ counts.S }} of {{ total }}</strong> residences sold</p>
-  <div class="meter-bar" role="img" aria-label="{{ counts.S }} sold, {{ counts.U }} under contract, {{ counts.A }} available">
+  <p class="meter-title"><strong>Almost 50%</strong> sold or under contract</p>
+  <div class="meter-bar" role="img" aria-label="Almost 50% sold or under contract">
     <i class="seg-S" style="width: {{ share.S }}%"></i><i class="seg-U" style="width: {{ share.U }}%"></i><i class="seg-A" style="width: {{ share.A }}%"></i>
   </div>
   <p class="meter-key">
-    <span><i class="dot seg-S"></i>{{ counts.S }} sold</span>
-    <span><i class="dot seg-U"></i>{{ counts.U }} under contract</span>
-    <span><i class="dot seg-A"></i>{{ counts.A }} available</span>
+    <span><i class="dot seg-S"></i>Sold</span>
+    <span><i class="dot seg-U"></i>Under contract</span>
+    <span><i class="dot seg-A"></i>Available</span>
     <span class="meter-date">Updated {{ site.updated }}</span>
   </p>
 </div>
