@@ -283,10 +283,10 @@ NAV = [
 
 # January 2027 owner gift (/owners/gift/, unlisted). Keep ids in step with GIFTS in lib/gift.js.
 GIFTS = [
-    {"id": "coffee", "name": "Coffee and treats", "icon": "cup",
-     "text": "Dark roast coffee, a speckled ceramic mug, toffee peanuts, chocolate caramels and chocolate chip cookies."},
-    {"id": "sweets", "name": "Sweet treats", "icon": "star",
-     "text": "Salted caramel popcorn, key lime cookies, pretzel bites, espresso toffee and chocolate chip cookies."},
-    {"id": "free", "name": "Gluten and nut free treats", "icon": "leaf",
-     "text": "Dried mango, pineapple and banana, kettle chips, oatmeal creme cookies, truffle popcorn and crackers. All vegan."},
+    {"id": "throw", "name": "Sherpa throw blanket", "icon": "throw",
+     "text": "A soft Eddie Bauer sherpa fleece throw, 50 by 60 inches, with the Coastal Edge logo stitched in the corner."},
+    {"id": "towel", "name": "Beach towel", "icon": "wave",
+     "text": "A large Slowtide striped beach towel with a zip pocket and the Coastal Edge logo stitched on."},
+    {"id": "tumbler", "name": "YETI tumbler", "icon": "cup",
+     "text": "A YETI Rambler tumbler that keeps drinks hot or cold for hours, with the Coastal Edge logo engraved."},
 ]
