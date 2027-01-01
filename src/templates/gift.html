@@ -12,12 +12,12 @@
         <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
         <h2>1. Pick your gift</h2>
-        <p class="field-note">Each one carries the Coastal Edge logo and ships straight to you.</p>
+        <p class="field-note">Each one carries the Coastal Edge logo and ships straight to you. Pictures are illustrations, so the real item may look a little different.</p>
         <div class="gift-grid" data-gifts>
           {% for g in gifts %}
           <label class="gift-card">
             <input type="radio" name="gift" value="{{ g.id }}" required>
-            <span class="gift-ico gift-{{ g.icon }}" aria-hidden="true"></span>
+            <img class="gift-img" src="/img/gifts/{{ g.id }}.webp" alt="{{ g.name }} with the Coastal Edge logo (illustration)" width="800" height="600" loading="lazy">
             <strong>{{ g.name }}</strong>
             <span class="gift-text">{{ g.text }}</span>
             <span class="gift-pick" aria-hidden="true">Selected</span>
