@@ -286,7 +286,7 @@ NEWS = [
                 "Every home has a private deck and laundry inside the home, and comes with a 10 year new home warranty.",
             ]),
             ("What is still available", [
-                "Two bedroom plus den and three bedroom homes are still available on several floors. Some are listed publicly with prices on our availability page. For the rest, ask and we will send you the numbers.",
+                "Almost 50% of our homes are sold or under contract. Two bedroom plus den and three bedroom homes are still available on several floors. Some are listed publicly with prices on our availability page. For the rest, ask and we will send you the numbers.",
             ]),
             ("See it in person", [
                 "Photos only go so far. Most people decide after they walk through the model and stand on a deck. Tours are by appointment, seven days a week.",
