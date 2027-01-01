@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set hide_cta = true %}
+{% block content %}
+<section class="gift-hero">
+  <img src="/img/photos/hero-corner-1536.webp" alt="" class="gift-hero-img">
+  <div class="wrap gift-hero-text"><p class="eyebrow">For Coastal Edge owners</p><h1>A small thank you</h1><p>Thank you for being one of the first owners at Coastal Edge. We would like to send you a gift this January. Pick the one you like and tell us where to ship it. If you split time between homes, send it wherever you will be.</p></div>
+</section>
+<section class="section tight">
+  <div class="wrap guest-wrap">
+    <form class="form-card gift-form" data-gift-form novalidate>
+      <div data-form-body>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <h2>1. Pick your gift</h2>
+        <p class="field-note">Each one carries the Coastal Edge logo and ships straight to you. Pictures are illustrations, so the real item may look a little different.</p>
+        <div class="gift-grid" data-gifts>
+          {% for g in gifts %}
+          <label class="gift-card">
+            <input type="radio" name="gift" value="{{ g.id }}" required>
+            <img class="gift-img" src="/img/gifts/{{ g.id }}.webp" alt="{{ g.name }} with the Coastal Edge logo (illustration)" width="800" height="600" loading="lazy">
+            <strong>{{ g.name }}</strong>
+            <span class="gift-text">{{ g.text }}</span>
+            <span class="gift-pick" aria-hidden="true">Selected</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <h2>2. About you</h2>
+        <div class="field-row">
+          <label class="field field-sm"><span>Unit</span><select name="unit" required><option value="">Pick</option>{% for u in units if u.num >= 200 %}<option>{{ u.num }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" required></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <label class="field"><span>Phone (for the delivery, optional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+        </div>
+
+        <h2>3. Where should we ship it?</h2>
+        <label class="field"><span>Name on the package (if not you)</span><input name="ship_name" type="text" autocomplete="shipping name"></label>
+        <div class="field-row">
+          <label class="field"><span>Street address</span><input name="street" type="text" autocomplete="shipping address-line1" required></label>
+          <label class="field field-md"><span>Apt or unit</span><input name="apt" type="text" autocomplete="shipping address-line2"></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>City</span><input name="city" type="text" autocomplete="shipping address-level2" required></label>
+          <label class="field field-sm"><span>State</span><input name="state" type="text" maxlength="2" placeholder="NJ" autocomplete="shipping address-level1" required></label>
+          <label class="field field-md"><span>ZIP</span><input name="zip" type="text" inputmode="numeric" maxlength="10" autocomplete="shipping postal-code" required></label>
+        </div>
+        <label class="field"><span>Delivery notes (optional)</span><textarea name="notes" rows="2" placeholder="Leave with the doorman, gate code, and so on"></textarea></label>
+        <label class="check-line"><input type="checkbox" name="confirmed" required> This address is good for a delivery in January.</label>
+
+        <p class="form-error" data-error hidden></p>
+        <button class="btn btn-clay btn-block" type="submit" data-submit>Send my pick</button>
+        <p class="fineprint">We use this address only to ship your gift. It is not stored on this website.</p>
+      </div>
+      <div class="form-done" data-form-done hidden>
+        <div class="check" aria-hidden="true"></div>
+        <h2>Thank you</h2>
+        <p>We are ordering your gift now. You will get a thank you email with your pick, and another one with the tracking number when it ships.</p>
+      </div>
+    </form>
+  </div>
+</section>
+<script src="/js/gift.js" defer></script>
+{% endblock %}

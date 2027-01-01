@@ -150,6 +150,8 @@ page("/owners/", "owners.html", "Owners | Coastal Edge, Seaside Heights NJ",
      "Coastal Edge owners: sign in to pay association dues, send a maintenance request or contact building management.", None, noindex=True)
 page("/owners/guest-registration/", "guests.html", "Guest Registration | Coastal Edge Owners",
      "Coastal Edge owners who rent: register short term rental guests at least 24 hours before arrival.", None, noindex=True)
+page("/owners/gift/", "gift.html", "A Gift for Coastal Edge Owners", "Coastal Edge owners: pick your January gift and confirm where to ship it.", None, noindex=True, gifts=D.GIFTS)
+page("/owners/gift/shipped/", "giftshipped.html", "Mark a Gift as Shipped | Coastal Edge", "Add the tracking number for an owner gift.", None, noindex=True)
 page("/thank-you/", "thankyou.html", "Thank You | Coastal Edge", "Thank you for contacting Coastal Edge.", None, noindex=True)
 page("/404.html", "404.html", "Page Not Found | Coastal Edge", "This page could not be found.", None, noindex=True)
 

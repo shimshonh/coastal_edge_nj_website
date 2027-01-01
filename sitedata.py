@@ -280,3 +280,13 @@ NAV = [
     ("Neighborhood", "/neighborhood/"),
     ("FAQ", "/faq/"),
 ]
+
+# January 2027 owner gift (/owners/gift/, unlisted). Keep ids in step with GIFTS in lib/gift.js.
+GIFTS = [
+    {"id": "throw", "name": "Sherpa throw blanket", "icon": "throw",
+     "text": "A soft Eddie Bauer sherpa fleece throw, 50 by 60 inches, with the Coastal Edge logo stitched in the corner."},
+    {"id": "towel", "name": "Beach towel", "icon": "wave",
+     "text": "A large Slowtide striped beach towel with a zip pocket and the Coastal Edge logo stitched on."},
+    {"id": "bottle", "name": "Owala water bottle", "icon": "bottle",
+     "text": "An Owala FreeSip insulated bottle, 24 oz, that keeps drinks cold all day, with the Coastal Edge logo engraved."},
+]
