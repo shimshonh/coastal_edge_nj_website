@@ -36,6 +36,14 @@ SITE = {
     "manager_phone": "732-988-0048",
     "manager_tel": "+17329880048",
     "manager_email": "general@townsmen.co",
+    # Guest registration (/owners/guest-registration/). Names are off (Dec 31 2026): the form asks only ages.
+    # True adds a name box per guest; names then go by email to management only.
+    "guest_names": False,
+    # Most guests per stay, children included (Shimshon 12/31). Keep in step with MAX_GUESTS in lib/guest.js.
+    "guest_max": 6,
+    # ID check fee the owner pays by card for each stay (Stripe Identity $1.50 plus card fee; the rest covers a second try).
+    # Keep in step with GUEST_ID_FEE_CENTS in lib/guest.js (default 300).
+    "guest_id_fee": "$3",
     "updated": "December 27, 2026",
 }
 
@@ -235,7 +243,7 @@ GUIDES = [
                 "The association's board may ask an owner for proof of insurance and a bond.",
             ]),
             ("Registering each booking", [
-                "Owners register each booking with the building's management at least 24 hours before the guests arrive, and check their guests' ID. Owners get separate renter fobs for guests, so they never hand out their own.",
+                "Owners register each booking on the building's guest form at least 24 hours before the guests arrive, and the person who booked confirms their ID with a quick photo ID and selfie check on their phone. Owners get separate renter fobs for guests, so they never hand out their own.",
             ]),
             ("House rules for guests", [
                 "Quiet hours are 10 PM to 8 AM. Guests may not bring outside visitors into the building. Smoking and vaping are not allowed for short term rentals, and rugs are required in rented homes to keep noise down for neighbors.",

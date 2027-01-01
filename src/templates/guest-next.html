@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set hide_cta = true %}
+{% block content %}
+<section class="plain-hero"><div class="wrap"><p class="eyebrow">Guest registration</p><h1>Paid. One more step.</h1><p>Send this link to the person who booked. On their phone they take a photo of their ID and a selfie. It takes about two minutes, with no account or app.</p></div></section>
+<section class="section tight">
+  <div class="wrap guest-wrap">
+    <div class="form-card guest-next" data-next>
+      <div data-ok>
+        <p class="ref-line">Reference <b data-ref></b></p>
+        <label class="field"><span>ID check link for the person who booked</span><input type="text" readonly data-link></label>
+        <div class="send-row">
+          <a class="btn btn-clay" data-sms href="#">Text it</a>
+          <a class="btn btn-line" data-mail href="#">Email it</a>
+          <button class="btn btn-line" type="button" data-copy>Copy</button>
+        </div>
+        <ol class="next-steps">
+          <li>They open the link and follow the steps on their phone.</li>
+          <li>As soon as the check is done, you and {{ site.manager }} get an email: approved or not approved.</li>
+          <li>Send the door code only after it is approved.</li>
+        </ol>
+        <p class="fineprint">If a photo is blurry or the selfie does not match, you get an email and they can use the same link again at no extra cost. If the check is not done by check in time, the stay is not approved. We also emailed you this link.</p>
+      </div>
+      <div data-wait hidden><h2>Payment received</h2><p>We are setting up the ID check. You will get an email with the link for your guest in a minute or two.</p></div>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), v = q.get('v'), t = q.get('t');
+  var $ = function (s) { return document.querySelector(s); };
+  if (!v || !t) { $('[data-ok]').hidden = true; $('[data-wait]').hidden = false; return; }
+  var link = location.origin + '/id/?v=' + encodeURIComponent(v) + '&t=' + encodeURIComponent(t);
+  var msg = 'Before your stay at Coastal Edge, the building asks the person who booked to confirm their ID. It takes about two minutes on your phone: ' + link;
+  $('[data-ref]').textContent = q.get('ref') || '';
+  $('[data-link]').value = link;
+  $('[data-sms]').href = 'sms:?&body=' + encodeURIComponent(msg);
+  $('[data-mail]').href = 'mailto:?subject=' + encodeURIComponent('ID check for your Coastal Edge stay') + '&body=' + encodeURIComponent(msg);
+  $('[data-copy]').addEventListener('click', function () {
+    var b = this; var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, function () { $('[data-link]').select(); });
+    else { $('[data-link]').select(); document.execCommand('copy'); done(); }
+  });
+})();
+</script>
+{% endblock %}
