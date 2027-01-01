@@ -521,3 +521,31 @@ button.cell:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgb
 /* "Text us" buttons: only where the device can text (phones, tablets) */
 @media (hover: hover) and (pointer: fine) { .touch-only { display: none !important; } }
 @media (max-width: 380px) { .mobile-bar a { letter-spacing: .02em; font-size: .72rem; text-align: center; } }
+
+/* owner gift page */
+.gift-hero { position: relative; min-height: clamp(300px, 46vw, 460px); display: flex; align-items: flex-end; color: #fff; overflow: hidden; }
+.gift-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gift-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 32, 40, .82) 0%, rgba(20, 32, 40, .55) 55%, rgba(20, 32, 40, .15) 100%); }
+@media (max-width: 760px) { .gift-hero::after { background: linear-gradient(180deg, rgba(20, 32, 40, .25), rgba(20, 32, 40, .85) 60%); } }
+.gift-hero-text { position: relative; z-index: 1; padding-bottom: clamp(28px, 5vw, 56px); }
+.gift-hero-text h1 { color: #fff; font-size: clamp(2.3rem, 5.4vw, 3.8rem); margin: 0 0 .25em; }
+.gift-hero-text p:not(.eyebrow) { max-width: 60ch; font-size: 1.08rem; color: rgba(255, 255, 255, .92); }
+.gift-hero-text .eyebrow { color: var(--gold); }
+.gift-form h2 { margin-top: 28px; } .gift-form h2:first-of-type { margin-top: 0; }
+.gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 10px; border-radius: var(--radius); }
+.gift-grid.bad { outline: 2px solid #b3261e; outline-offset: 4px; }
+.gift-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.gift-card:hover { border-color: var(--clay-2); }
+.gift-card input { position: absolute; opacity: 0; pointer-events: none; }
+.gift-card strong { font-family: var(--display, inherit); font-size: 1.2rem; color: var(--ink); line-height: 1.25; }
+.gift-text { font-size: .92rem; line-height: 1.5; color: var(--muted); }
+.gift-pick { display: none; align-self: flex-start; margin-top: auto; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--clay); border-radius: 20px; padding: 3px 10px; }
+.gift-card:has(input:checked) { border-color: var(--clay); background: #fff; box-shadow: 0 0 0 2px var(--clay) inset, var(--shadow); }
+.gift-card:has(input:checked) .gift-pick { display: inline-block; }
+.gift-card:has(input:focus-visible) { outline: 2px solid var(--clay-2); outline-offset: 3px; }
+.gift-ico { width: 46px; height: 46px; border-radius: 50%; background: var(--sand); position: relative; }
+.gift-ico::before { content: ""; position: absolute; inset: 12px; background: var(--clay); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.gift-cup { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h1.5a2.5 2.5 0 0 1 0 5H17v-2h1.5a.5.5 0 0 0 0-1H17zM7 2c1 1 1 2 0 3s-1 2 0 3h-1.6c-1-1-1-2 0-3s1-2 0-3zm4 0c1 1 1 2 0 3s-1 2 0 3H9.4c-1-1-1-2 0-3s1-2 0-3z'/%3E%3C/svg%3E"); }
+.gift-star { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.6L22 9.3l-5.4 4.8L18.2 21 12 17.3 5.8 21l1.6-6.9L2 9.3l7.1-.7z'/%3E%3C/svg%3E"); }
+.gift-leaf { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 3C9 3 4 8 4 15c0 1.6.3 3 .9 4.2L3 21l1.4 1.4 2-2C7.6 21 9 21.5 11 21.5 17 21.5 21 16 20 3zm-9 16c-1 0-2-.2-2.8-.5L14 12.7 12.6 11.3l-5.8 5.8C6.3 16.3 6 15.2 6 14c0-5 3.5-8.6 12-9-.2 9.5-3.3 14-7 14z'/%3E%3C/svg%3E"); }
+@media (max-width: 760px) { .gift-grid { grid-template-columns: 1fr; } .gift-card { padding: 16px; display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; } .gift-card .gift-ico { grid-row: span 3; } .gift-pick { grid-column: 2; } }

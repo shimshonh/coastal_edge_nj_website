@@ -280,3 +280,13 @@ NAV = [
     ("Neighborhood", "/neighborhood/"),
     ("FAQ", "/faq/"),
 ]
+
+# January 2027 owner gift (/owners/gift/, unlisted). Keep ids in step with GIFTS in lib/gift.js.
+GIFTS = [
+    {"id": "coffee", "name": "Coffee and treats", "icon": "cup",
+     "text": "Dark roast coffee, a speckled ceramic mug, toffee peanuts, chocolate caramels and chocolate chip cookies."},
+    {"id": "sweets", "name": "Sweet treats", "icon": "star",
+     "text": "Salted caramel popcorn, key lime cookies, pretzel bites, espresso toffee and chocolate chip cookies."},
+    {"id": "free", "name": "Gluten and nut free treats", "icon": "leaf",
+     "text": "Dried mango, pineapple and banana, kettle chips, oatmeal creme cookies, truffle popcorn and crackers. All vegan."},
+]
