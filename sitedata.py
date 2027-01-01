@@ -287,6 +287,6 @@ GIFTS = [
      "text": "A soft Eddie Bauer sherpa fleece throw, 50 by 60 inches, with the Coastal Edge logo stitched in the corner."},
     {"id": "towel", "name": "Beach towel", "icon": "wave",
      "text": "A large Slowtide striped beach towel with a zip pocket and the Coastal Edge logo stitched on."},
-    {"id": "tumbler", "name": "YETI tumbler", "icon": "cup",
-     "text": "A YETI Rambler tumbler that keeps drinks hot or cold for hours, with the Coastal Edge logo engraved."},
+    {"id": "bottle", "name": "Owala water bottle", "icon": "bottle",
+     "text": "An Owala FreeSip insulated bottle, 24 oz, that keeps drinks cold all day, with the Coastal Edge logo engraved."},
 ]
